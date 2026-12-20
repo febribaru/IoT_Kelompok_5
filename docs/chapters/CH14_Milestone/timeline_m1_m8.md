@@ -7,7 +7,7 @@
 | Kode | Milestone | Titik Sinkronisasi | Tenggat | Status Aktual (5A / 5C) | Bukti / Catatan Terbuka |
 |---|---|---|---|---|---|
 | **M1** | Penyiapan data dan lingkungan | — | `[ISI]` | **Proses** | Putra: kartu data D2 & SHA-256 belum di repo. Febri: firmware dasar CH07 sudah ada. Boy: skema DB, konfig broker, & logger M1 sudah ada (broker belum dijalankan di server/lab). |
-| **M2** | Pembekuan kontrak MQTT dan OTA | **WAJIB** | `[ISI]` | **Selesai (dokumen beku)** | `mqtt/kontrak_mqtt_v1.0.md` & `ota/kontrak_ota_v1.0.md` berstatus **`BEKU_V1.0`** per `2026-12-20` (disetujui Putra, Febri, & Boy). *Tindak lanjut teknis:* penyelarasan kode `telemetri.rs` & `contoh_manifes_lampiran_b.json` serta serah terima silang *stub* sebelum `I1`. |
+| **M2** | Pembekuan kontrak MQTT dan OTA | **WAJIB** | `[ISI]` | **Selesai (dokumen beku & kode selaras)** | `BEKU_V1.0` (`2026-12-20`) + penyelarasan `telemetri.rs`, `ota.rs`, & `contoh_manifes_lampiran_b.json` (`078e478`) lulus uji silang 5C. `I1` berstatus **READY** (`bc35e58`). |
 | **M3** | Model terlatih & ingestion siap | — | `[ISI]` | **Proses** | Putra: pipeline D2/manifes uji belum di repo. Boy: layanan ingestion V1–V8, surat mati, & skema JSON siap (lulus uji unit host; belum diuji broker nyata). |
 | **M4** | Inferensi di papan & DB/dasbor/registri awal | — | `[ISI]` | **Proses** | Febri: modul inferensi CH07 ada (uji papan fisik belum). Boy: skema DB final, dasbor D1–D6, & registri OTA siap (uji unit host lulus). |
 | **M5** | Telemetri MQTT ujung ke ujung (`I2`) | — | `[ISI]` | **Belum** | Menunggu pembekuan M2, integrasi MQTT ESP32-S3, replay kontinu ≥30 menit, dan bukti dedup nyata (`T-MQTT-04`). |

@@ -132,11 +132,12 @@ Implementasi deklaratif berada di [`mqtt/schemas/muatan_v1.0.json`](./schemas/mu
 
 ---
 
-## 7. Catatan Penyelarasan Lintas-PIC (Untuk Koordinasi Febri & Putra)
+## 7. Status Penyelarasan Lintas-PIC (`078e478`)
 
-1. **`firmware/src/telemetri.rs` (Febri CH07)** saat ini memformat field `model_ver`, `sample_id`, `batch_id`, `source`, `publish_uptime_ms`, `infer_us`, `pred_idx`, `pred_label`, `max_score`, `scores` — perlu diselaraskan / dibungkus agar memenuhi 9 field wajib bersama + field `telemetry/inference` pada Bagian 4–5 sebelum uji `I1`/`I2`.
-2. **`ota/manifests/contoh_manifes_lampiran_b.json` (Febri CH10)** memakai `"schema_version": 1` (integer) dan `"ts": 0` (integer) — perlu diselaraskan ke `"schema_version": "1.0"` (string) dan `"ts"` ISO 8601 UTC (string) sesuai Lampiran B & `ota_server.py`.
-3. **Batas `4096 byte` (V6)** aman untuk telemetri dan potongan OTA `chunk_size_byte = 1024` (~1,6 KB setelah encoding base64 + overhead JSON).
+1. **`firmware/src/telemetri.rs` (Febri CH07)** — **SELESAI (`078e478`)**: sudah memuat 9 medan wajib bersama Lampiran A, `mode: "replay"`, pemetaan `nama_label_d2` (`0..5`), dan fallback `ts_sync: false` (`1970-01-01T00:00:00Z`).
+2. **`ota/manifests/contoh_manifes_lampiran_b.json` (Febri CH10)** — **SELESAI (`078e478`)**: sudah memakai `"schema_version": "1.0"` (string) dan `"ts"` ISO 8601 UTC (string), cocok 100% dengan `ota_server.py`.
+3. **Batas `4096 byte` (V6)** aman untuk telemetri (`MAX_TELEMETRI_JSON_LEN = 1024`) dan potongan OTA `chunk_size_byte = 1024` (~1,6 KB setelah encoding base64 + overhead JSON).
+4. **Uji silang `I1` (offline):** `docs/chapters/CH13_Uji_Integrasi/hasil_integrasi/I1/contoh_payload_sintetis_I1.json` lulus `IngestionEngine` (`diterima`, `ts_sync=0`, `synthetic=1`, `latensi_ujung_ms=NULL`).
 
 ---
 

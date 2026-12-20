@@ -46,8 +46,8 @@ Alasan `ROLLED_BACK`: `self_test_gagal`, `self_test_timeout`, `boot_gagal_watchd
 - Firmware uji-gagal (`-failtest` untuk skenario `T-OTA-05`) **tidak boleh** diunggah ke registri kampanye biasa.
 - Sebelum menjalankan `T-OTA-05` pada papan fisik, pastikan papan dapat di-flash ulang melalui kabel USB.
 
-## 5. Catatan Penyelarasan Lintas-PIC
-- Berkas [`ota/manifests/contoh_manifes_lampiran_b.json`](./manifests/contoh_manifes_lampiran_b.json) saat ini memakai `"schema_version": 1` (integer) dan `"ts": 0` (integer) — perlu diselaraskan bersama Febri ke `"schema_version": "1.0"` (string) dan `"ts"` ISO 8601 UTC agar cocok langsung dengan `ota/server/ota_server.py`.
+## 5. Status Penyelarasan Lintas-PIC (`078e478`)
+- Berkas [`ota/manifests/contoh_manifes_lampiran_b.json`](./manifests/contoh_manifes_lampiran_b.json) telah **diselaraskan** oleh Febri ke `"schema_version": "1.0"` (string) dan `"ts"` ISO 8601 UTC (string), cocok dengan `ota/server/ota_server.py` (lulus cek silang offline).
 
 ## 6. Riwayat Versi (Tabel B.6)
 | Versi | Tanggal | Disetujui oleh | Perubahan |

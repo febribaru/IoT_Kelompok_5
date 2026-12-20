@@ -39,3 +39,10 @@ WHERE synthetic = 0
 - `mode`: `"replay"`
 - `label_idx` D2: `0=etanol`, `1=etilena`, `2=amonia`, `3=asetaldehida`, `4=aseton`, `5=toluena`
 - `T-SEC-03`: skrip pembangkit laporan PDF wajib menjalankan `pdflatex -no-shell-escape`, dengan batas waktu (`timeout`), di direktori kerja sementara.
+
+## Skrip Ekspor Tanpa `sqlite3.exe`
+Gunakan [`ekspor_statistik_ch12.py`](./ekspor_statistik_ch12.py) untuk menghasilkan `hasil/stat.json`, `hasil/stat.json.sha256`, dan seluruh berkas `.dat` di `hasil/dat/` dengan nama kunci yang **langsung kompatibel** dengan `laporan/tools/bangkit_nilai.py`:
+```bash
+python cloud/database/ekspor_statistik_ch12.py --db cloud/database/iot5_platform.db --out hasil
+```
+*(Jalankan hanya terhadap basis data nyata hasil `I2–I4`, bukan basis data uji sintetis.)*

@@ -70,7 +70,7 @@ def scan_git_history(root: Path) -> list[str]:
     findings = []
     try:
         proc = subprocess.run(
-            ["git", "-C", str(root), "log", "--all", "-p", "--no-color"],
+            ["git", "-C", str(root), "log", "--all", "-p", "--no-color", "--no-textconv"],
             capture_output=True,
             text=True,
             encoding="utf-8",

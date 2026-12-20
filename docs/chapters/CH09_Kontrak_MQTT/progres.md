@@ -13,7 +13,7 @@
 | 2026-12-20 | Uji silang `contoh_payload_sintetis_I1.json` & `contoh_manifes_lampiran_b.json` (commit `078e478` / `bc35e58` Febri) terhadap `IngestionEngine` & `ota_server.py` | [`docs/chapters/CH13_Uji_Integrasi/hasil_integrasi/I1/`](../CH13_Uji_Integrasi/hasil_integrasi/I1/) | **LULUS (offline)** | `diterima` (`ts_sync=0`, `mode='replay'`, `synthetic=1`, `latensi_ujung_ms=NULL`); manifes OTA 15 field & tipe string cocok |
 | 2026-12-20 | Sesi **`I1` live di LAN** (`10.152.93.246:1883`): Febri publish via `mosquitto_pub`, Boy verifikasi di `pelanggan_pencatat.py`, `ingestion_service.py` (DB), & dashboard D1–D6 | [`berita_acara_I1.md`](../CH13_Uji_Integrasi/hasil_integrasi/I1/berita_acara_I1.md) (`a9b2e4a`) | **`PASS` (I1 sintetis)** | `diterima=1`, `ditolak=0`, `duplikat=0`, `surat_mati` kosong; `ts_sync=0` → `ts_efektif=ts_terima`, `latensi_ujung_ms=NULL`. Broker sementara telah dimatikan & password sementara dihapus |
 | 2026-12-20 | Cek silang `data/pemetaan_kelas.csv` (CH04 Putra) terhadap `BEKU_V1.0` | [`data/pemetaan_kelas.csv`](../../../data/pemetaan_kelas.csv) | **COCOK** | `1..6` (`Ethanol..Toluene`) identik dengan `label_idx` `0..5` (`etanol..toluena`) |
-| — | Uji publish/subscribe nyata dengan ESP32-S3 (`I2`, `T-MQTT-01..06`) | — | Belum | Menunggu artefak model CH05 Putra, papan ESP32-S3, pin LED, & konfirmasi dosen `SELF_TEST` |
+| — | Uji publish/subscribe nyata dengan ESP32-S3 (`I2`, `T-MQTT-01..06`) | — | Belum | Artefak `CH01–CH08` & `CH10` sudah lengkap di `main`; menunggu sesi `I2` MQTT ≥30 menit & konfirmasi dosen `SELF_TEST` |
 
 ## Dependensi
 - Chapter yang dibutuhkan: CH04/CH05 (pemetaan `label_idx` 0–5 D2 dari Putra), CH07/CH08 (format JSON `firmware/src/telemetri.rs` dari Febri), CH10 (format manifes/status OTA).

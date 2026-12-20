@@ -5,6 +5,7 @@ Penyimpanan utama platform menggunakan **SQLite (WAL mode)** untuk memudahkan re
 ## Berkas
 - [`skema.sql`](./skema.sql) — Definisi skema lengkap beserta `UNIQUE(device_id, msg_id)` dan indeks.
 - [`KONTRAK_DATA_CH12.md`](./KONTRAK_DATA_CH12.md) — Pemetaan resmi tabel & kolom DB ke 6 kelompok statistik Mel (Tabel 12.1) + aturan filter wajib `synthetic = 0`.
+- [`ekspor_statistik_ch12.py`](./ekspor_statistik_ch12.py) — Ekspor SQLite → `hasil/stat.json`, `stat.json.sha256`, dan `hasil/dat/*.dat` yang kompatibel langsung dengan `laporan/tools/bangkit_nilai.py` (tanpa butuh `sqlite3.exe`).
 - [`migrasi/`](./migrasi/) — Skrip migrasi bertahap (`001_init.sql`, `002_penghitung_dan_indeks.sql`).
 - [`contoh_kueri_agregasi.sql`](./contoh_kueri_agregasi.sql) — Contoh kueri agregasi berfilter `synthetic = 0` untuk koordinasi dengan Mel (Chapter 12).
 

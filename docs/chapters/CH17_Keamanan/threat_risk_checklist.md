@@ -30,7 +30,7 @@
 - [x] Nilai numerik dicek tipenya secara ketat; kegagalan ditolak ke `surat_mati`.
 - [x] Nilai teks (`label`, `pesan`, `jenis`, `fw_version`, `reset_reason`, dll.) dibersihkan dengan **allowlist regex** (`[^A-Za-z0-9 _.,:;()/-]`) sebelum disimpan ke DB (`T-SEC-01`, `T-SEC-02`).
 - [x] Di dashboard (`cloud/dashboard/app.js`), seluruh data di-escape HTML (`esc()`) sebelum dirender ke DOM.
-- [x] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — *diperbaiki di branch `origin/feat/ch02-ch03-dokumentasi-mel` (`eb6b525`), menunggu merge ke `main`*:
+- [x] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — **merged ke `main` (`198f447`)**:
   - `laporan/jalankan.sh` sudah memakai `-no-shell-escape`, `timeout 120`, & `-output-directory "$KERJA"` (`mktemp -d`). *(Catatan kecil: komentar path DB tertulis `platform.db`, default kami `iot5_platform.db`.)*
   - `laporan/tools/bangkit_nilai.py` sudah menambahkan `escape_latex()` (`T-SEC-01`).
   - `laporan/query/01_kesehatan_penerimaan.sql` sudah disesuaikan ke SQLite `audit_penerimaan` (`synthetic = 0`).
@@ -42,7 +42,7 @@
 | `manifes_uji.json` | Putra (5A) | Selesai (`data/manifes_uji.sha256`) |
 | Berkas bobot hasil ekspor | Putra (5A) | Tersedia (`hasil/model/artefak_model_putra.json`, `logistic_regression_final.joblib`) |
 | Biner firmware setiap versi | Febri (5A) & Boy (5C) | **Semua cocok 100%:** `v0.1.0` & `v0.1.1` di `hasil/registri_firmware.csv`; checksum `failtest` (64 char) sudah diperbaiki Febri (`edd8f84`, `match=True`). |
-| `stat.json` & PDF laporan otomatis | Mel (5C) | Draf & perbaikan keamanan di branch `origin/feat/ch02-ch03-dokumentasi-mel` (`eb6b525`) |
+| `stat.json` & PDF laporan otomatis | Mel (5C) & Boy (5C) | `laporan/` merged (`198f447`); skrip ekspor `stat.json` + SHA-256 siap di `cloud/database/ekspor_statistik_ch12.py` |
 
 ## 5. Daftar Periksa Keamanan Sebelum Penyerahan (Tabel F.2)
 - [x] `.env.example` tersedia dengan nilai kosong.

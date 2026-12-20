@@ -29,10 +29,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "cloud" / "ingestion"))
 sys.path.insert(0, str(ROOT / "cloud" / "dashboard"))
+sys.path.insert(0, str(ROOT / "cloud" / "database"))
 sys.path.insert(0, str(ROOT / "ota" / "server"))
 
 from ingestion_service import IngestionEngine, utc_iso  # noqa: E402
 from server import collect_dashboard_payload  # noqa: E402
+from ekspor_statistik_ch12 import export_ch12_stats  # noqa: E402
 from ota_server import OtaServerEngine, sha256_bytes  # noqa: E402
 
 
@@ -239,6 +241,41 @@ class TestBoy5C(unittest.TestCase):
         self.assertEqual(stalled[0]["device_id"], "esp32s3-kel5-02")
         self.assertEqual(stalled[0]["elapsed_sec"], 1200)
         srv.close()
+
+    def test_export_ch12_filters_synthetic_and_matches_mel_keys(self):
+        eng = IngestionEngine(self.db_path)
+        topic = "iot5/k5/esp32s3-kel5-01/telemetry/inference"
+        # 2 data replay nyata (1 ts_sync=true, 1 ts_sync=false) + 1 data sintetis (wajib tersaring keluar)
+        eng.process_message(topic, json.dumps(self._valid_inf("r1", synthetic=False, ts_sync=True)).encode())
+        eng.process_message(
+            topic,
+            json.dumps(self._valid_inf("r2", synthetic=False, ts_sync=False, ts="1970-01-01T00:00:00Z")).encode(),
+        )
+        eng.process_message(topic, json.dumps(self._valid_inf("s1", synthetic=True, ts_sync=True)).encode())
+        eng.close()
+
+        out_dir = self.tmp_dir / "out_ch12"
+        stats = export_ch12_stats(self.db_path, out_dir)
+        self.assertEqual(stats["baris_dipakai"], 2)
+        self.assertEqual(stats["baris_dikecualikan"], 1)
+        self.assertEqual(stats["pesan_diterima"], 2)
+        self.assertEqual(stats["jumlah_perangkat"], 1)
+        expected_keys = {
+            "periode_awal", "periode_akhir", "waktu_bangkit", "versi_pembangkit",
+            "jumlah_perangkat", "baris_dipakai", "baris_dikecualikan", "sha256_stat",
+            "pesan_diterima", "pesan_ditolak", "pesan_duplikat", "laju_penolakan",
+            "latensi_median_ms", "latensi_p95_ms", "ota_berhasil", "ota_rollback",
+        }
+        self.assertTrue(expected_keys.issubset(set(stats.keys())))
+        self.assertTrue((out_dir / "stat.json.sha256").exists())
+        self.assertTrue((out_dir / "dat" / "sebaran_inferensi.dat").exists())
+        self.assertTrue((out_dir / "dat" / "latensi_cdf.dat").exists())
+        # Pastikan hanya 1 titik CDF (r1 yang ts_sync=1, bukan r2 maupun s1)
+        cdf_lines = [
+            ln for ln in (out_dir / "dat" / "latensi_cdf.dat").read_text(encoding="utf-8").splitlines()
+            if ln.strip() and not ln.startswith("#")
+        ]
+        self.assertEqual(len(cdf_lines), 1)
 
     def test_no_hardcoded_secrets_in_boy_files(self):
         # T-SEC-04: Pemindai pola kunci privat / password hardcode sederhana

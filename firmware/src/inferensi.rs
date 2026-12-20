@@ -473,11 +473,21 @@ mod tests {
     const NAMA_FIXTURE_3: [&str; 3] = ["Etanol_Fixture", "Etilen_Fixture", "Amonia_Fixture"];
 
     #[test]
-    fn model_aktif_default_menolak_inferensi_sebelum_ekspor_putra() {
+    fn model_aktif_siap_inferensi_sesuai_dimensi_model() {
         let mut buf = WorkingBuffer::baru();
         let dummy_in = [0.0_f32; 128];
-        let res = jalankan_inferensi(&ACTIVE_MODEL, &dummy_in, &mut buf);
-        assert_eq!(res, Err(InferensiError::ModelBelumTersedia));
+        if ACTIVE_MODEL.metadata.siap_inferensi {
+            let n_fitur = ACTIVE_MODEL.metadata.jumlah_fitur;
+            let n_kelas = ACTIVE_MODEL.metadata.jumlah_kelas;
+            let res = jalankan_inferensi(&ACTIVE_MODEL, &dummy_in[..n_fitur], &mut buf).unwrap();
+            assert_eq!(res.jumlah_kelas, n_kelas);
+            assert!(res.indeks_kelas < n_kelas);
+            let sum_p: f32 = res.probabilitas[..n_kelas].iter().sum();
+            assert!((sum_p - 1.0).abs() < 1e-4);
+        } else {
+            let res = jalankan_inferensi(&ACTIVE_MODEL, &dummy_in, &mut buf);
+            assert_eq!(res, Err(InferensiError::ModelBelumTersedia));
+        }
     }
 
     #[test]

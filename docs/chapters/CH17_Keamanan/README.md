@@ -24,8 +24,11 @@ Menerapkan praktik keamanan dasar pada perangkat, komunikasi MQTT, cloud ingesti
 
 ## Lokasi file
 - [threat_risk_checklist.md](./threat_risk_checklist.md)
+- [panduan_pertahanan_boy_5c.md](./panduan_pertahanan_boy_5c.md)
 - [mqtt/broker/mosquitto.conf](../../../mqtt/broker/mosquitto.conf)
 - [mqtt/broker/acl.conf](../../../mqtt/broker/acl.conf)
 - [.env.example](../../../.env.example)
 - [tests/cloud/test_boy_5c.py](../../../tests/cloud/test_boy_5c.py)
+- [tests/cloud/scan_secrets.py](../../../tests/cloud/scan_secrets.py)
+- [tests/cloud/test_acl_broker.py](../../../tests/cloud/test_acl_broker.py)
 - [progres.md](./progres.md)

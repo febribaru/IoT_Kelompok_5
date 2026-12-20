@@ -1,10 +1,19 @@
-# Pengujian Unit Host — Komponen Boy (5C)
+# Pengujian Unit & Utilitas Host — Komponen Boy (5C)
 
-- [`test_boy_5c.py`](./test_boy_5c.py) — Uji unit otomatis untuk `cloud/ingestion/`, `cloud/database/`, `cloud/dashboard/`, `ota/server/`, serta pemindai dasar kredensial (`T-SEC-04`).
+| Berkas | Tujuan | Butuh Broker/ESP32? |
+|---|---|---|
+| [`test_boy_5c.py`](./test_boy_5c.py) | Uji unit `T-ING-01..05`, `T-MQTT-04`/`T-DB-01`, `T-DB-02`, `T-DSH-01..03`, `T-OTS-01..03`, `T-SEC-01..02`, `T-SEC-04` (file Boy) | Tidak |
+| [`scan_secrets.py`](./scan_secrets.py) | Pemindai kredensial penuh pada berkas kerja **dan** riwayat commit Git (`T-SEC-04`, Tabel F.2) | Tidak |
+| [`benchmark_query_db.py`](./benchmark_query_db.py) | Uji kinerja kueri agregasi berjendela waktu pada DB sementara (`T-DB-03`) | Tidak |
+| [`test_acl_broker.py`](./test_acl_broker.py) | Uji penolakan ACL broker Mosquitto nyata (`C11`, Bab 17.2) | **Ya** (Mosquitto + `paho-mqtt`) |
 
 ## Menjalankan
 ```bash
 python -m unittest tests/cloud/test_boy_5c.py -v
+python tests/cloud/scan_secrets.py
+python tests/cloud/benchmark_query_db.py --rows 10000
+# Setelah Mosquitto aktif & paho-mqtt terpasang:
+python tests/cloud/test_acl_broker.py --broker 127.0.0.1 --port 1883
 ```
 
-> Seluruh pengujian menggunakan database sementara dan tidak menulis data sintetis ke folder `hasil/`. Pengujian ini **tidak** menggantikan uji integrasi broker MQTT nyata, perangkat fisik ESP32-S3, maupun sesi `I1–I6`.
+> Pengujian host menggunakan database sementara dan tidak menulis data sintetis ke `hasil/`. Pengujian host **tidak** menggantikan uji integrasi broker MQTT nyata, ESP32-S3 fisik, maupun sesi `I1–I6`.

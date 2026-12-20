@@ -23,5 +23,6 @@ Menjaga jadwal, dependensi lintas-PIC, kesiapan delapan milestone (`M1–M8`), s
 - [timeline_m1_m8.md](./timeline_m1_m8.md)
 - [matriks_dependensi.md](./matriks_dependensi.md)
 - [daftar_risiko.md](./daftar_risiko.md)
+- [berita_acara_integrasi_template.md](./berita_acara_integrasi_template.md)
 - [docs/pembagian_pic.md](../../pembagian_pic.md)
 - [progres.md](./progres.md)

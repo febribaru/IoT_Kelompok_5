@@ -6,7 +6,7 @@
 
 | File | `fw_version` | `fw_version_code` | Ukuran (byte) | Feature Cargo | Warna LED Versi | SHA-256 |
 |---|---|---:|---:|---|---|---|
-| `esp32s3_v0.1.2-failtest.bin` | `0.1.2` | `102` | `102160` | `psram-octal,led-gpio48,ota-failtest` | Ungu `[180, 0, 220]` | `244d662cf872afac91ac48e58d477e58efd3d8309aaa5624b0df5369eb033` |
+| `esp32s3_v0.1.2-failtest.bin` | `0.1.2` | `102` | `102160` | `psram-octal,led-gpio48,ota-failtest` | Ungu `[180, 0, 220]` | `244d662cf872afac91ac48e58d47d477e58efd3d8309aaa5624b0df5369eb033` |
 
 ## Prasyarat Sebelum Uji I4
 1. Pastikan papan fisik `ESP32-S3-WROOM-1-N16R8` terhubung ke komputer dengan kabel USB untuk pemulihan darurat (`espflash`).

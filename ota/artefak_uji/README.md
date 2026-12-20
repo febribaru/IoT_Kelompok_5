@@ -10,7 +10,7 @@ Direktori ini menyimpan artefak `.bin` hasil build bare-metal `#![no_std]` Rust 
 ## Catatan Verifikasi
 - Ukuran setiap binary (`154,400 byte`) jauh di bawah batas slot partisi `ota_0` / `ota_1` (`3,145,728 byte` / 3 MB di [`firmware/partisi.csv`](../../firmware/partisi.csv)).
 - `esp32s3_v0.1.0.bin` telah di-flash ke papan `ESP32-S3-WROOM-1-N16R8` (`COM6`) dan boot serial bersih (`PinStatus=TerverifikasiOnboard { pin_gpio: 48 }`, `WarnaVersi=Biru RGB=(0,80,255)`).
-- **Status visual LED:** Konfirmasi mata pada LED RGB fisik onboard (`GPIO48`) **masih menunggu verifikasi langsung dari pengguna** (jika belum menyala biru, uji ulang varian `led-gpio38`).
+- **Status visual LED:** **TERVERIFIKASI** — Pengguna telah mengonfirmasi langsung bahwa LED RGB fisik onboard (`GPIO48`, silkscreen `RGB`) menyala **biru** saat menjalankan `esp32s3_v0.1.0.bin`.
 - Jangan mencampur binary fail-test (`ota/failtest_terisolasi/`) ke direktori ini maupun ke registri OTA normal Kelas 5C.
 
 ## Verifikasi Integritas

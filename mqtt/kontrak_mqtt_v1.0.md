@@ -1,6 +1,6 @@
 # Kontrak Topik dan Muatan MQTT v1.0
 
-- **Status:** `USULAN_FINAL_M2_SIAP_SAHKAN` *(seluruh parameter teknis `[ISI]` telah ditetapkan oleh Boy (5C) untuk disosialisasikan dan disahkan bersama Putra (5A) dan Febri (5A) pada pembekuan M2 — belum ditandatangani 5A)*
+- **Status:** `BEKU_V1.0` *(disetujui bersama oleh Putra (5A), Febri (5A), dan Boy (5C) pada 2026-12-20 — perubahan selanjutnya wajib melalui usulan tertulis dan dicatat di Riwayat Versi)*
 - **Acuan utama:** Bab 9 & Lampiran A dokumen penugasan *Sistem IoT Terintegrasi untuk Inferensi Sensor Gas*
 - **Konfigurasi proyek:** Dataset D2 (*Gas Sensor Array Drift Dataset at Different Concentrations*), **hanya mode `replay` (tidak menggunakan mode `live`)**, perangkat fisik **hanya ESP32-S3** (tanpa sensor gas fisik maupun ADS1115 — lihat [`docs/KEPUTUSAN_TEKNIS.md`](../docs/KEPUTUSAN_TEKNIS.md)).
 - **PIC Kontrak:** Boy (5C) — untuk disepakati bersama Putra (5A) dan Febri (5A).
@@ -145,5 +145,5 @@ Implementasi deklaratif berada di [`mqtt/schemas/muatan_v1.0.json`](./schemas/mu
 | Versi | Tanggal | Disetujui oleh | Perubahan |
 |---|---|---|---|
 | 1.0-draft | 2026-12-20 | Boy (5C) | Draf awal sesuai Lampiran A + penyesuaian D2-only + catatan selisih lintas-PIC |
-| 1.0-usulan | 2026-12-20 | Boy (5C) — *menunggu konfirmasi Putra & Febri* | Seluruh nilai `[ISI]` dilengkapi (`tenant=k5`, `device_id=esp32s3-kel5-01`, rate limit, `V6=4096`, `alarm_jenis`, `telemetry/raw` non-aktif, `label_idx` 0–5 D2, tanpa mode `live`) |
-| 1.0 | `[ISI]` | `[5A]` / `[5C]` | Pengesahan akhir & tanda tangan lintas-PIC |
+| 1.0-usulan | 2026-12-20 | Boy (5C) | Seluruh nilai `[ISI]` dilengkapi (`tenant=k5`, `device_id=esp32s3-kel5-01`, rate limit, `V6=4096`, `alarm_jenis`, `telemetry/raw` non-aktif, `label_idx` 0–5 D2, tanpa mode `live`) |
+| 1.0 | 2026-12-20 | Putra (5A), Febri (5A), Boy (5C) | **Pembekuan resmi v1.0 pada Milestone M2** *(dikonfirmasi lintas-PIC; simpan bukti persetujuan chat/PR sebagai arsip)* |

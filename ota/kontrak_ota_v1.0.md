@@ -1,6 +1,6 @@
 # Kontrak Manifes dan Protokol OTA v1.0
 
-- **Status:** `USULAN_FINAL_M2_SIAP_SAHKAN` *(parameter teknis dilengkapi Boy (5C) untuk disosialisasikan & disahkan bersama Febri (5A) dan Putra (5A))*
+- **Status:** `BEKU_V1.0` *(disetujui bersama oleh Putra (5A), Febri (5A), dan Boy (5C) pada 2026-12-20 — perubahan selanjutnya wajib melalui usulan tertulis dan dicatat di Riwayat Versi)*
 - **Acuan utama:** Bab 10 & Lampiran B dokumen penugasan *Sistem IoT Terintegrasi untuk Inferensi Sensor Gas*
 - **Pembagian peran:** Klien OTA ESP32-S3 oleh **Febri (5A, CH10)**; Server, registri, pembangkit manifes, pemotong biner, dan pemantau kampanye oleh **Boy (5C)**.
 
@@ -53,5 +53,5 @@ Alasan `ROLLED_BACK`: `self_test_gagal`, `self_test_timeout`, `boot_gagal_watchd
 | Versi | Tanggal | Disetujui oleh | Perubahan |
 |---|---|---|---|
 | 1.0-draft | 2026-12-20 | Boy (5C) | Draf awal Lampiran B + catatan D2-only & selisih tipe field |
-| 1.0-usulan | 2026-12-20 | Boy (5C) — *menunggu konfirmasi Febri* | Parameter OTA dilengkapi (`chunk_size_byte=1024`, `timeout_unduh_s=120`, `timeout_self_test_s=30`, `ack` 1/potongan, tanpa mode `live`) |
-| 1.0 | `[ISI]` | `[5A]` / `[5C]` | Pengesahan akhir lintas-PIC |
+| 1.0-usulan | 2026-12-20 | Boy (5C) | Parameter OTA dilengkapi (`chunk_size_byte=1024`, `timeout_unduh_s=120`, `timeout_self_test_s=30`, `ack` 1/potongan, tanpa mode `live`) |
+| 1.0 | 2026-12-20 | Putra (5A), Febri (5A), Boy (5C) | **Pembekuan resmi v1.0 pada Milestone M2** *(dikonfirmasi lintas-PIC; simpan bukti persetujuan chat/PR sebagai arsip)* |

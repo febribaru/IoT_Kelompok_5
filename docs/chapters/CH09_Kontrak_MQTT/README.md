@@ -1,7 +1,7 @@
 # Chapter 09 — Kontrak MQTT dan Broker
 
 **PIC:** Boy (5C)  
-**Status:** Proses (seluruh nilai teknis `[ISI]` telah dilengkapi di kontrak & skema — siap disosialisasikan dan disahkan bersama Putra & Febri; **tanpa mode `live`**, menunggu uji broker nyata)  
+**Status:** Proses (Kontrak MQTT v1.0 telah **BEKU_V1.0** pada M2 — menunggu penyelarasan kode `telemetri.rs` & uji broker nyata `I1`/`I2`)  
 **Dokumentasi chapter:** `docs/chapters/CH09_Kontrak_MQTT/`
 
 ## Tujuan
@@ -13,7 +13,7 @@ Menetapkan kontrak topik, payload, QoS, identitas perangkat, timestamp, LWT, atu
 - [x] Definisikan skema deklaratif (`muatan_v1.0.json`) beserta contoh payload ilustratif/sintetis.
 - [x] Siapkan konfigurasi broker Eclipse Mosquitto, ACL hak akses minimum, dan skrip pelanggan pencatat M1–M2.
 - [x] Identifikasi perbedaan draf skema lintas-PIC terhadap `firmware/src/telemetri.rs` dan `ota/manifests/contoh_manifes_lampiran_b.json`.
-- [ ] Konfirmasi akhir & tanda tangan pembekuan `kontrak_mqtt_v1.0.md` bersama Putra dan Febri.
+- [x] Konfirmasi akhir & pembekuan `kontrak_mqtt_v1.0.md` v1.0 bersama Putra dan Febri (`2026-12-20`, `BEKU_V1.0`).
 - [ ] Jalankan uji publish/subscribe nyata dengan broker Mosquitto dan firmware ESP32-S3 (`I1`, `I2`, `T-MQTT-01..06`).
 
 ## Keluaran yang diharapkan

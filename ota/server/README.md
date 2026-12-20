@@ -3,7 +3,7 @@
 Implementasi tanggung jawab 5C pada Bab 10.3 & Lampiran B (berpasangan dengan klien OTA Febri pada `firmware/` CH10).
 
 ## Berkas
-- [`ota_server.py`](./ota_server.py) — Registri firmware (SHA-256, ukuran, versi), pembangkit manifes `ota/offer`, pemotong biner `base64` + `chunk_sha256` dengan pengendalian laju, deteksi perangkat mandek (`>= 15 menit`), dan pengaman penolakan firmware `-failtest` agar tidak masuk registri kampanye biasa.
+- [`ota_server.py`](./ota_server.py) — Registri firmware (SHA-256, ukuran, versi), pembangkit manifes `ota/offer` (termasuk flag `"auto_reboot": true` untuk restart otomatis ESP32-S3), pemotong biner `base64` + `chunk_sha256` dengan pengendalian laju, deteksi perangkat mandek (`>= 15 menit`), dan pengaman penolakan firmware `-failtest` agar tidak masuk registri kampanye biasa. Terintegrasi langsung dengan panel upload `.bin` & tombol deploy wireless di Dashboard (`cloud/dashboard/server.py`).
 - [`paket_ota_tiruan.py`](./paket_ota_tiruan.py) — Pembuat paket OTA tiruan (sintetis) untuk serah terima awal M2.
 
 ## Contoh perintah (setelah broker MQTT aktif)

@@ -150,6 +150,28 @@ class IngestionEngine:
             self._catat_surat_mati(topik, "json_tidak_sah", raw_bytes)
             return "ditolak:json_tidak_sah"
 
+        # Normalisasi kompatibilitas Lampiran B.3 untuk ota/status (16 field) & ota/ack (4 field) dari firmware/src/ota.rs
+        parts_pre = topik.split("/")
+        if len(parts_pre) >= 5 and parts_pre[0] == "iot5" and parts_pre[3] == "ota":
+            topik_dev_pre = parts_pre[2]
+            if parts_pre[4] == "ack" and "campaign_id" in data and "seq" in data:
+                data.setdefault("schema_version", "1.0")
+                data.setdefault("device_id", topik_dev_pre)
+                data.setdefault("msg_id", f"{topik_dev_pre}-{data['campaign_id']}-ack-{data['seq']}")
+                data.setdefault("ts", "1970-01-01T00:00:00Z")
+                data.setdefault("ts_sync", False)
+                data.setdefault("uptime_ms", 0)
+                data.setdefault("fw_version", "0.0.0")
+                data.setdefault("mode", "replay")
+                data.setdefault("synthetic", False)
+            elif parts_pre[4] == "status" and "campaign_id" in data and "state" in data:
+                if isinstance(data.get("msg_id"), int) and not isinstance(data.get("msg_id"), bool):
+                    data["msg_id"] = f"{data.get('device_id', topik_dev_pre)}-ota-{data['msg_id']}"
+                if "fw_version" not in data and isinstance(data.get("fw_version_berjalan"), str):
+                    data["fw_version"] = data["fw_version_berjalan"]
+                data.setdefault("mode", "replay")
+                data.setdefault("synthetic", False)
+
         # V2: Validasi schema_version
         sv = data.get("schema_version")
         if sv not in self.schema["schema_version_allowed"]:

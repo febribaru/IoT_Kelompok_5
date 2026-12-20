@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "cloud" / "database"))
 sys.path.insert(0, str(ROOT / "ota" / "server"))
 
 from ingestion_service import IngestionEngine, utc_iso  # noqa: E402
-from server import collect_dashboard_payload  # noqa: E402
+from server import collect_dashboard_payload, handle_ota_upload, list_available_ota_binaries  # noqa: E402
 from ekspor_statistik_ch12 import export_ch12_stats  # noqa: E402
 from ota_server import OtaServerEngine, sha256_bytes  # noqa: E402
 
@@ -276,6 +276,111 @@ class TestBoy5C(unittest.TestCase):
             if ln.strip() and not ln.startswith("#")
         ]
         self.assertEqual(len(cdf_lines), 1)
+
+    def test_wireless_ota_upload_and_lampiran_b3_compatibility(self):
+        uploads_dir = self.tmp_dir / "ota_uploads"
+        reg_csv = self.tmp_dir / "registri_upload.csv"
+        raw_fw = b"ESP32S3-WIRELESS-OTA-BIN-" * 60
+
+        # 1) Upload .bin normal via API Dashboard -> terdaftar di registri_firmware & CSV
+        code, res = handle_ota_upload(
+            self.db_path,
+            {
+                "filename": "esp32s3_v0.1.3_wireless.bin",
+                "fw_version": "0.1.3",
+                "fw_version_code": 103,
+                "catatan": "Uji upload wireless OTA dashboard",
+                "isolated_failtest": False,
+                "data_base64": base64.b64encode(raw_fw).decode("ascii"),
+            },
+            uploads_dir=uploads_dir,
+            registry_csv=reg_csv,
+        )
+        self.assertEqual(int(code), 200)
+        self.assertTrue(res["ok"])
+        self.assertTrue(res["registered_in_normal_registry"])
+        self.assertEqual(res["fw_sha256"], sha256_bytes(raw_fw))
+        self.assertTrue(reg_csv.exists())
+
+        # 2) Upload -failtest ditolak bila isolated_failtest=False, diterima bila True tanpa masuk registri normal
+        code_bad, _ = handle_ota_upload(
+            self.db_path,
+            {
+                "filename": "esp32s3_v0.1.4-failtest.bin",
+                "fw_version": "0.1.4-failtest",
+                "fw_version_code": 104,
+                "isolated_failtest": False,
+                "data_base64": base64.b64encode(raw_fw).decode("ascii"),
+            },
+            uploads_dir=uploads_dir,
+            registry_csv=reg_csv,
+        )
+        self.assertEqual(int(code_bad), 400)
+
+        code_iso, res_iso = handle_ota_upload(
+            self.db_path,
+            {
+                "filename": "esp32s3_v0.1.4-failtest.bin",
+                "fw_version": "0.1.4-failtest",
+                "fw_version_code": 104,
+                "isolated_failtest": True,
+                "data_base64": base64.b64encode(raw_fw).decode("ascii"),
+            },
+            uploads_dir=uploads_dir,
+            registry_csv=reg_csv,
+        )
+        self.assertEqual(int(code_iso), 200)
+        self.assertFalse(res_iso["registered_in_normal_registry"])
+        self.assertTrue(res_iso["isolated_failtest"])
+
+        listed = list_available_ota_binaries(uploads_dir=uploads_dir)
+        fnames = {x["filename"] for x in listed}
+        self.assertIn("esp32s3_v0.1.3_wireless.bin", fnames)
+        self.assertIn("esp32s3_v0.1.4-failtest.bin", fnames)
+
+        # 3) Manifes OTA memuat auto_reboot=True secara baku untuk restart otomatis ESP32-S3
+        srv = OtaServerEngine(self.db_path)
+        manifest, _ = srv.build_manifest(
+            uploads_dir / "esp32s3_v0.1.3_wireless.bin",
+            "ota-wireless-01",
+            "esp32s3-kel5-01",
+            "0.1.3",
+            103,
+            auto_reboot=True,
+        )
+        self.assertTrue(manifest["auto_reboot"])
+        srv.close()
+
+        # 4) IngestionEngine menerima format Lampiran B.3 dari firmware/src/ota.rs (ota/ack 4 field & ota/status 16 field int msg_id)
+        eng = IngestionEngine(self.db_path)
+        ack_4field = {"campaign_id": "ota-wireless-01", "seq": 0, "diterima": True, "chunk_hash_cocok": True}
+        self.assertEqual(
+            eng.process_message("iot5/k5/esp32s3-kel5-01/ota/ack", json.dumps(ack_4field).encode()),
+            "diterima",
+        )
+        status_16field = {
+            "schema_version": "1.0",
+            "device_id": "esp32s3-kel5-01",
+            "msg_id": 42,
+            "ts": "2026-12-20T17:00:00Z",
+            "ts_sync": True,
+            "uptime_ms": 15000,
+            "campaign_id": "ota-wireless-01",
+            "state": "REBOOTING",
+            "state_sebelumnya": "READY_TO_BOOT",
+            "alasan": None,
+            "chunk_diterima": 151,
+            "chunk_total": 151,
+            "fw_version_berjalan": "0.1.0",
+            "fw_version_sasaran": "0.1.3",
+            "slot_aktif": "A",
+            "slot_sasaran": "B",
+        }
+        self.assertEqual(
+            eng.process_message("iot5/k5/esp32s3-kel5-01/ota/status", json.dumps(status_16field).encode()),
+            "diterima",
+        )
+        eng.close()
 
     def test_no_hardcoded_secrets_in_boy_files(self):
         # T-SEC-04: Pemindai pola kunci privat / password hardcode sederhana

@@ -18,13 +18,52 @@ body {
 .topbar h1 { margin: 0; font-size: 1.15rem; }
 .subtitle { margin: 4px 0 0; font-size: 0.82rem; color: #94a3b8; }
 .controls { display: flex; align-items: center; gap: 8px; }
-select, button {
+select, button, input[type="text"], input[type="number"], input[type="file"] {
   background: #0f172a;
   color: #e2e8f0;
   border: 1px solid #475569;
   padding: 6px 10px;
   border-radius: 6px;
+  font-size: 0.82rem;
+}
+button { cursor: pointer; }
+.btn-primary {
+  background: #0284c7;
+  border-color: #0369a1;
+  color: #f8fafc;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+.btn-accent {
+  background: #059669;
+  border-color: #047857;
+  color: #f8fafc;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+.ota-form { display: flex; flex-direction: column; gap: 10px; }
+.ota-form label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 3px; }
+.ota-form input[type="text"], .ota-form input[type="number"], .ota-form input[type="file"], .ota-form select {
+  width: 100%;
+}
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.checkbox-row {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem !important;
   cursor: pointer;
+}
+.checkbox-inline { display: flex; gap: 16px; flex-wrap: wrap; }
+.status-box {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
 }
 .grid {
   display: grid;
@@ -53,4 +92,6 @@ th { color: #94a3b8; font-weight: 600; }
 .badge.daring, .badge.info { background: #064e3b; color: #6ee7b7; }
 .badge.luring_terberitahu, .badge.peringatan { background: #78350f; color: #fcd34d; }
 .badge.luring_hilang_kontak, .badge.kritis { background: #7f1d1d; color: #fca5a5; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .grid, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+}

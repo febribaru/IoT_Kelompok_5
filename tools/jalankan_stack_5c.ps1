@@ -59,5 +59,5 @@ Write-Host "Membuka 3 jendela proses lokal: Mosquitto, Ingestion, dan Dashboard.
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$RepoRoot'; & '$MosqExe' -c mqtt\broker\mosquitto.conf -v"
 Start-Sleep -Seconds 1
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$RepoRoot'; & '$PyExe' cloud\ingestion\ingestion_service.py --broker $BrokerHost --port $BrokerPort --db '$DbPath' --export-dir '$ExportDir'"
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$RepoRoot'; & '$PyExe' cloud\dashboard\server.py --host 127.0.0.1 --port $DashboardPort --db '$DbPath'"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$RepoRoot'; & '$PyExe' cloud\dashboard\server.py --host 127.0.0.1 --port $DashboardPort --db '$DbPath' --broker $BrokerHost --broker-port $BrokerPort"
 Write-Host "Dashboard tersedia di: http://127.0.0.1:$DashboardPort"

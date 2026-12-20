@@ -1,0 +1,7 @@
+# Log aktual pengujian ketahanan I6 sisi Platform & Broker MQTT Kelas 5C.
+# Catatan integritas: Cabut daya fisik papan ESP32-S3 tetap diuji terpisah bersama PIC 5A (Febri).
+skenario_gangguan,waktu_gangguan,kondisi_awal,status_perangkat_sebelum,durasi_pemulihan_s,status_setelah_pemulihan,data_hilang,data_dikirim_ulang,dampak_firmware_dan_db,file_log_bukti
+jaringan_klien_putus_in_flight_5c,2026-12-20T17:14:55Z,Aliran QoS 1 aktif (5 pesan masuk sebelum soket TCP diputus RST),daring,0.090,daring,0,6,SQLite WAL utuh (10 baris unik; 1 retry duplikat i6-s1-005 diserap UNIQUE),hasil/integrasi/bukti_i6_ketahanan_5c.log
+broker_mqtt_restart_in_flight_5c,2026-12-20T17:14:55Z,Broker Mosquitto dihentikan saat aliran QoS 1 aktif (3 pesan tertahan di outbox),daring,2.116,daring,0,3,Ingestion auto-reconnect otomatis; SQLite integrity_check=ok (16/16 baris utuh),hasil/integrasi/bukti_i6_ketahanan_5c.log
+klien_mati_mendadak_lwt_dan_reboot_5c,2026-12-20T17:14:57Z,"Klien aktif (keepalive=2s, LWT terdaftar) diputus TCP RST tanpa DISCONNECT",daring,0.046,daring,0,0,Broker kirim LWT will dalam 0.014s (D1=luring_hilang_kontak) lalu pulih daring dalam 0.032s,hasil/integrasi/bukti_i6_ketahanan_5c.log
+broker_lan_live_restart_5c,2026-12-20T16:54:14Z,Broker LAN 10.152.93.246:1883 aktif dengan 100 baris replay nyata di DB,daring,49.890,daring,0,0,pelanggan_pencatat & ingestion_service auto-reconnect; 100 baris nyata utuh,hasil/integrasi/bukti_i6_broker_restart.log

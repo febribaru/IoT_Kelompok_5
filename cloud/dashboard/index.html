@@ -9,8 +9,8 @@
 <body>
   <header class="topbar">
     <div>
-      <h1>Platform Pemantauan IoT Kelompok 5 (Kelas 5C)</h1>
-      <p class="subtitle">Alat operasional D1–D6 (mode utama: Dataset D2 replay). Angka laporan resmi dibangkitkan dari kueri SQL tercatat (Chapter 12).</p>
+      <h1>Platform Pemantauan &amp; OTA Wireless IoT Kelompok 5 (Kelas 5C)</h1>
+      <p class="subtitle">Alat operasional D1–D6 + Kontrol OTA Wireless (Dataset D2 replay). Angka laporan resmi dibangkitkan dari kueri SQL tercatat (Chapter 12).</p>
     </div>
     <div class="controls">
       <label for="windowSelect">Rentang D3:</label>
@@ -44,6 +44,84 @@
     </section>
 
     <section class="card">
+      <h2>OTA Wireless — 1. Upload File Firmware (.bin)</h2>
+      <form id="otaUploadForm" class="ota-form">
+        <div class="form-row">
+          <label for="otaBinFile">Berkas Firmware (`.bin`, maks 3 MB):</label>
+          <input type="file" id="otaBinFile" accept=".bin,application/octet-stream" required />
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label for="upFwVersion">Versi Semantik (`fw_version`):</label>
+            <input type="text" id="upFwVersion" placeholder="0.1.1" value="0.1.1" required />
+          </div>
+          <div>
+            <label for="upFwCode">Kode Versi (`fw_version_code`):</label>
+            <input type="number" id="upFwCode" value="101" min="1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="upCatatan">Catatan Perubahan:</label>
+          <input type="text" id="upCatatan" placeholder="Rilis OTA wireless ESP32-S3" value="Upload OTA wireless via Dashboard 5C" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="upIsolatedFailtest" />
+          <span>Mode Fail-Test Terisolasi (Khusus I4 / `-failtest` — tidak masuk registri normal)</span>
+        </label>
+        <button type="submit" class="btn-primary">Upload &amp; Hitung SHA-256</button>
+      </form>
+      <div id="uploadStatusBox" class="status-box">Pilih file <code>.bin</code> untuk diunggah ke server OTA.</div>
+    </section>
+
+    <section class="card">
+      <h2>OTA Wireless — 2. Deploy MQTT &amp; Auto-Restart ESP32-S3</h2>
+      <form id="otaDeployForm" class="ota-form">
+        <div class="form-row">
+          <label for="depBinSelect">Pilih Biner Firmware Terdaftar / Terunggah:</label>
+          <select id="depBinSelect" required></select>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label for="depTenant">Tenant:</label>
+            <input type="text" id="depTenant" value="k5" required />
+          </div>
+          <div>
+            <label for="depDeviceId">Sasaran `device_id`:</label>
+            <input type="text" id="depDeviceId" value="esp32s3-kel5-01" required />
+          </div>
+          <div>
+            <label for="depCampaignId">ID Kampanye (opsional):</label>
+            <input type="text" id="depCampaignId" placeholder="otomatis" />
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label for="depFwVersion">Target `fw_version`:</label>
+            <input type="text" id="depFwVersion" value="0.1.1" required />
+          </div>
+          <div>
+            <label for="depFwCode">Target `fw_version_code`:</label>
+            <input type="number" id="depFwCode" value="101" min="1" required />
+          </div>
+          <div>
+            <label for="depRate">Laju (`chunk/dtk`, maks 20):</label>
+            <input type="number" id="depRate" value="15" min="1" max="20" required />
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="depAutoReboot" checked />
+          <span><strong>Otomatis Restart ESP32-S3</strong> setelah verifikasi SHA-256 (`VERIFYING → READY_TO_BOOT → REBOOTING`)</span>
+        </label>
+        <div class="checkbox-inline">
+          <label class="checkbox-row"><input type="checkbox" id="depCorruptHash" /><span>Uji T-OTA-02 (Hash Salah)</span></label>
+          <label class="checkbox-row"><input type="checkbox" id="depDupChunk" /><span>Uji T-OTA-07 (Chunk Ganda)</span></label>
+        </div>
+        <button type="submit" class="btn-accent">Kirim OTA Wireless &amp; Restart ESP32-S3</button>
+      </form>
+      <div id="deployStatusBox" class="status-box">Status pengirim OTA: <code>IDLE</code></div>
+    </section>
+
+    <section class="card">
       <h2>D5 — Kesehatan Penerimaan &amp; Surat Mati</h2>
       <div class="kpi-row">
         <div class="kpi"><span class="kpi-label">Diterima</span><strong id="kpiDiterima">0</strong></div>
@@ -67,7 +145,7 @@
     </section>
 
     <section class="card wide">
-      <h2>D4 — Kemajuan Kampanye OTA per Perangkat &amp; Deteksi Mandek</h2>
+      <h2>D4 — Kemajuan Kampanye OTA per Perangkat, Registri, &amp; Deteksi Mandek</h2>
       <table>
         <thead>
           <tr>
@@ -81,6 +159,11 @@
           </tr>
         </thead>
         <tbody id="otaBody"></tbody>
+      </table>
+      <h3>Registri Firmware Normal (`registri_firmware`)</h3>
+      <table>
+        <thead><tr><th>Versi</th><th>Kode</th><th>Ukuran (Byte)</th><th>SHA-256</th><th>Diunggah</th><th>Catatan</th></tr></thead>
+        <tbody id="registriBody"></tbody>
       </table>
     </section>
 

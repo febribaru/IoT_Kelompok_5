@@ -1,0 +1,13 @@
+# Bukti Deduplikasi End-to-End QoS 1 (T-MQTT-04 & T-DB-01 — Aktual)
+Waktu Eksekusi (UTC) : 2026-12-20T17:14:57Z
+Mekanisme            : Kendala SQLite UNIQUE(device_id, msg_id) + tangkapan IntegrityError -> audit_penerimaan('duplikat')
+
+1. Bukti Sesi Uji Ketahanan Broker Mosquitto 2.1.2 (Skenario S1 Putus Jaringan In-Flight):
+   - Pesan msg_id='i6-s1-005' dikirim sebelum soket TCP diputus paksa, lalu dikirim ulang saat reconnect.
+   - Hasil DB terisolasi: telemetri_inference unik = 17, duplikat diserap = 1, surat_mati = 0.
+
+2. Bukti Sesi Live LAN Broker 10.152.93.246:1883 (cloud/database/iot5_platform.db — Data Replay D2 Nyata):
+   - Baris unik telemetri_inference (synthetic=0) : 100
+   - Audit pesan diterima                         : 100
+   - Audit pengiriman ulang QoS 1 (duplikat)      : 60 (diserap bersih tanpa menggandakan baris)
+   - Surat mati                                   : 0

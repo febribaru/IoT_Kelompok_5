@@ -1,0 +1,20 @@
+# Bukti Uji Ketahanan I6 Lengkap Sisi Platform & Broker MQTT (Kelas 5C — Aktual)
+Waktu Eksekusi (UTC) : 2026-12-20T17:14:57Z
+Broker               : Eclipse Mosquitto 2.1.2 (allow_anonymous false, ACL aktif)
+Database Uji         : SQLite WAL terisolasi (tidak mencemari cloud/database/iot5_platform.db)
+Catatan Integritas   : Bukti ini membuktikan ketahanan nyata protokol MQTT/TCP/LWT, broker,
+                       layanan ingestion, dan deduplikasi SQLite di sisi 5C. Uji cabut daya
+                       papan fisik ESP32-S3 N16R8 dilakukan bersama PIC 5A (Febri) pada CH13.
+
+[LOG EKSEKUSI SKENARIO S1..S3]
+[2026-12-20T17:14:55Z] Broker terisolasi Mosquitto 2.1.2 aktif pada 127.0.0.1:54925 (ACL aktif)
+[2026-12-20T17:14:55Z] [S1 LULUS] jaringan_klien_putus_in_flight: pulih=0.09s, unik_inf=10/10, duplikat_diserap=1, surat_mati=0
+[2026-12-20T17:14:57Z] [S2 LULUS] broker_mqtt_restart_in_flight: pulih=2.116s (auto-reconnect ingestion ke-2), unik_inf=16/16, integrity=ok
+[2026-12-20T17:14:57Z] [S3 LULUS] klien_mati_mendadak_lwt_dan_reboot: deteksi_LWT=0.014s, pulih_boot=0.032s (total=0.046s), unik_inf=17/17
+
+[RINGKASAN AKHIR DB TERISOLASI]
+telemetri_inference_unik : 17 (ekspektasi: 17, data_hilang: 0)
+audit_diterima_total     : 21
+audit_duplikat_diserap   : 1 (T-MQTT-04 UNIQUE(device_id,msg_id))
+surat_mati               : 0
+sqlite_integrity_check   : ok

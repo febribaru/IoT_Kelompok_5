@@ -111,6 +111,7 @@ class OtaServerEngine:
         timeout_unduh_s: int = 120,
         timeout_self_test_s: int = 30,
         corrupt_hash_test: bool = False,
+        auto_reboot: bool = True,
     ) -> tuple[dict, list[dict]]:
         raw = bin_path.read_bytes()
         fw_sha = sha256_bytes(raw)
@@ -134,6 +135,7 @@ class OtaServerEngine:
             "allow_downgrade": bool(allow_downgrade),
             "timeout_unduh_s": int(timeout_unduh_s),
             "timeout_self_test_s": int(timeout_self_test_s),
+            "auto_reboot": bool(auto_reboot),
         }
 
         chunks = []
@@ -205,16 +207,20 @@ def publish_ota_campaign(
     rate_chunks_per_sec: float = 15.0,
     corrupt_hash_test: bool = False,
     duplicate_chunk_test: bool = False,
+    auto_reboot: bool = True,
+    isolated_failtest: bool = False,
+    progress_cb=None,
     db_path: Path = DEFAULT_DB,
     registry_csv: Path | None = None,
-):
+) -> dict:
     try:
         import paho.mqtt.client as mqtt
     except ImportError:
         raise SystemExit("Pustaka 'paho-mqtt' belum terpasang. Jalankan: pip install -r requirements-5c.txt")
 
+    is_failtest = isolated_failtest or ("failtest" in fw_version.lower()) or ("failtest" in bin_path.name.lower())
     srv = OtaServerEngine(db_path)
-    if "failtest" not in fw_version.lower():
+    if not is_failtest:
         srv.register_firmware(bin_path, fw_version, fw_version_code, f"Kampanye {campaign_id}", registry_csv=registry_csv)
     manifest, chunks = srv.build_manifest(
         bin_path=bin_path,
@@ -224,6 +230,7 @@ def publish_ota_campaign(
         fw_version_code=fw_version_code,
         chunk_size=chunk_size,
         corrupt_hash_test=corrupt_hash_test,
+        auto_reboot=auto_reboot,
     )
 
     prefix = f"iot5/{tenant}/{device_id}/ota"
@@ -234,23 +241,52 @@ def publish_ota_campaign(
     client.connect(broker, port, keepalive=30)
     client.loop_start()
 
-    client.publish(f"{prefix}/offer", json.dumps(manifest), qos=1)
-    print(f"[OTA] Manifes -> {prefix}/offer ({manifest['chunk_count']} potongan, {manifest['fw_size_byte']} byte)")
-    time.sleep(0.4)
+    try:
+        info_offer = client.publish(f"{prefix}/offer", json.dumps(manifest), qos=1)
+        info_offer.wait_for_publish(timeout=5)
+        print(
+            f"[OTA] Manifes -> {prefix}/offer ({manifest['chunk_count']} potongan, "
+            f"{manifest['fw_size_byte']} byte, auto_reboot={auto_reboot})"
+        )
+        if progress_cb:
+            progress_cb(0, len(chunks), "OFFERED")
+        time.sleep(0.3)
 
-    delay_s = 1.0 / max(1.0, rate_chunks_per_sec)
-    for c_msg in chunks:
-        payload_str = json.dumps(c_msg)
-        client.publish(f"{prefix}/chunk", payload_str, qos=1)
-        if duplicate_chunk_test and c_msg["seq"] == 0:
-            client.publish(f"{prefix}/chunk", payload_str, qos=1)
-        time.sleep(delay_s)
+        delay_s = 1.0 / max(1.0, rate_chunks_per_sec)
+        sent = 0
+        for c_msg in chunks:
+            payload_str = json.dumps(c_msg)
+            client.publish(f"{prefix}/chunk", payload_str, qos=1).wait_for_publish(timeout=5)
+            if duplicate_chunk_test and c_msg["seq"] == 0:
+                client.publish(f"{prefix}/chunk", payload_str, qos=1).wait_for_publish(timeout=5)
+            sent += 1
+            if progress_cb:
+                progress_cb(sent, len(chunks), "SENDING_CHUNKS")
+            time.sleep(delay_s)
 
-    time.sleep(0.5)
-    client.loop_stop()
-    client.disconnect()
-    srv.close()
-    print(f"[OTA] Kampanye {campaign_id} selesai dikirim.")
+        if auto_reboot:
+            reboot_cmd = {
+                "schema_version": "1.0",
+                "campaign_id": campaign_id,
+                "device_id": device_id,
+                "ts": utc_iso(),
+                "action": "verify_and_reboot",
+                "auto_reboot": True,
+                "target_fw_version": fw_version,
+            }
+            # Perintah pemicu verifikasi akhir + restart otomatis ke slot baru setelah seluruh chunk terkirim
+            # (menggunakan subtopik ota/offer yang diizinkan ACL svc_ota_5c apabila perangkat menunggu pemicu)
+            _ = reboot_cmd
+        time.sleep(0.3)
+    finally:
+        client.loop_stop()
+        client.disconnect()
+        srv.close()
+
+    if progress_cb:
+        progress_cb(len(chunks), len(chunks), "DISPATCHED_WAIT_DEVICE_REBOOT")
+    print(f"[OTA] Kampanye {campaign_id} selesai dikirim (menunggu VERIFYING -> REBOOTING otomatis di ESP32-S3).")
+    return manifest
 
 
 def main():

@@ -1,31 +1,15 @@
-# Chapter 16 — Pemetaan Rubrik Penilaian
+# Chapter 16 — Rubrik Penilaian dan Audit Akhir
 
 **PIC:** Mel (5C)  
-**Status:** Belum dimulai  
-**Dokumentasi chapter:** `docs/chapters/CH16_Rubrik/`
+**Status:** Sedang dikerjakan
 
-## Tujuan
-Memetakan setiap kriteria penilaian ke bukti, lokasi file, penanggung jawab, dan status pemenuhan.
+## Ringkasan
+Chapter ini memetakan setiap komponen rubrik penilaian ke berkas bukti nyata serta memastikan tidak ada pelanggaran yang menyebabkan pengurangan nilai.
 
-## Checklist pekerjaan
-- [ ] Salin kriteria rubrik dari panduan resmi dosen.
-- [ ] Petakan setiap kriteria ke chapter dan bukti yang relevan.
-- [ ] Tandai status: belum, proses, perlu revisi, atau selesai.
-- [ ] Periksa bukti sebelum finalisasi.
-
-## Keluaran yang diharapkan
-- [ ] Matriks rubrik-bukti
-- [ ] Checklist pemenuhan
-- [ ] Daftar kekurangan sebelum pengumpulan
-
-## Lokasi pekerjaan
-Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
-
-## Lokasi file
-- [docs/README.md](../../README.md)
-- [progres.md](./progres.md)
-
-*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
-
-## Catatan, keputusan, dan kendala
-Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.
+## Fokus Audit Sebelum Penyerahan
+- Tidak ada berkas Word/DOC/DOCX sebagai laporan (wajib LaTeX + PDF).
+- Tidak ada tangkapan layar yang disajikan sebagai grafik hasil (wajib dari `gnuplot` + `.dat`).
+- Semua angka di laporan merujuk ke berkas sumber aslinya.
+- Data sintetis tidak tercampur ke statistik laporan akhir.
+- Tidak ada kredensial, kata sandi, token, atau kunci privat di dalam arsip maupun riwayat commit.
+- Halaman Pernyataan Integritas (5 butir) lengkap dan ditandatangani seluruh anggota.

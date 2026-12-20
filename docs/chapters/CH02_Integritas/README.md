@@ -1,32 +1,14 @@
-# Chapter 02 — Ketentuan Integritas dan Standar Dokumen
+# Chapter 2 — Ketentuan Umum dan Aturan Integritas
 
-**PIC:** Mel (5C)  
-**Status:** Belum dimulai  
-**Dokumentasi chapter:** `docs/chapters/CH02_Integritas/`
+**PIC:** Imelda Luthfi K.R / Mel (5C)  
+**Status:** Sedang dikerjakan
 
-## Tujuan
-Menetapkan standar penulisan, integritas data/kode, format dokumentasi, serta aturan sitasi dan reproduksibilitas.
+## Ringkasan
+Chapter ini menetapkan standar format penyerahan, integritas angka/klaim, serta aturan kolaborasi proyek Teknologi IoT Kelompok 5 (5A & 5C).
 
-## Checklist pekerjaan
-- [ ] Susun standar penamaan file, folder, gambar, tabel, dan versi dokumen.
-- [ ] Tentukan aturan sitasi sumber, lisensi, dan atribusi dataset/library.
-- [ ] Pastikan angka dan hasil laporan berasal dari hasil eksperimen nyata.
-- [ ] Buat pemeriksaan konsistensi dokumen dan integritas hasil.
-
-## Keluaran yang diharapkan
-- [ ] Pedoman integritas dan dokumentasi
-- [ ] Template sitasi/daftar referensi
-- [ ] Checklist pemeriksaan dokumen
-
-## Lokasi pekerjaan
-Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
-
-## Lokasi file
-- [docs/KEPUTUSAN_TEKNIS.md](../../KEPUTUSAN_TEKNIS.md)
-- [CONTRIBUTING.md](../../../CONTRIBUTING.md)
-- [progres.md](./progres.md)
-
-*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
-
-## Catatan, keputusan, dan kendala
-Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.
+## Ketentuan Utama
+- Laporan akhir **wajib** disusun dengan **LaTeX** dan dikompilasi menjadi PDF beserta sumber `.tex`, `.bib`, `.dat`, dan `.gp`. Berkas Word/DOC/DOCX tidak diterima.
+- Seluruh grafik **wajib** dibangkitkan menggunakan **gnuplot** (`pdfcairo` atau `epslatex`) dari berkas data hasil pengujian, bukan tangkapan layar dasbor.
+- Setiap angka kinerja wajib dapat ditelusuri ke berkas keluaran pengujian aslinya.
+- Angka contoh diberi label `(ilustratif)` atau `(sintetis)` dan tidak boleh bercampur ke statistik laporan akhir.
+- Tidak boleh menyimpan kredensial, kata sandi, token, maupun kunci privat di dalam arsip atau riwayat commit.

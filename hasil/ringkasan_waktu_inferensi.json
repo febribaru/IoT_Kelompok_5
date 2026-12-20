@@ -1,0 +1,34 @@
+{
+  "status": "LULUS",
+  "batas_waktu_us": 10000.0,
+  "frekuensi_clock_mhz": [
+    240
+  ],
+  "keseluruhan": {
+    "jumlah": 1000,
+    "min_us": 148.0,
+    "median_us": 149.0,
+    "p95_us": 150.0,
+    "maksimum_us": 152.0,
+    "rata_rata_us": 149.117,
+    "std_us": 0.3337999736704939
+  },
+  "cache_dingin": {
+    "jumlah": 1,
+    "min_us": 149.0,
+    "median_us": 149.0,
+    "p95_us": 149.0,
+    "maksimum_us": 149.0,
+    "rata_rata_us": 149.0,
+    "std_us": 0.0
+  },
+  "cache_panas": {
+    "jumlah": 999,
+    "min_us": 148.0,
+    "median_us": 149.0,
+    "p95_us": 150.0,
+    "maksimum_us": 152.0,
+    "rata_rata_us": 149.11711711711712,
+    "std_us": 0.3339466094651116
+  }
+}

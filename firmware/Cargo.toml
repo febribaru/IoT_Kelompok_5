@@ -20,6 +20,12 @@ default         = ["psram-octal"]
 psram-octal     = []
 # Opsional: gunakan port native USB-Serial-JTAG (GPIO19/GPIO20) alih-alih UART0 (GPIO43/GPIO44) untuk replay Chapter 8.
 serial-usb-jtag = []
+# Opsional (uji/verifikasi hardware LED RGB WS2812 onboard via RMT esp-hal).
+led-gpio48      = []
+led-gpio38      = []
+# KHUSUS PENGUJIAN I4 / T-OTA-05 TERISOLASI: sengaja memicu gagal boot untuk uji rollback.
+# DILARANG mengaktifkan fitur ini untuk firmware produksi/registri kampanye biasa!
+ota-failtest    = []
 
 [dependencies]
 # Crate murni no_std yang berjalan identik di target Xtensa ESP32-S3 maupun unit test host.

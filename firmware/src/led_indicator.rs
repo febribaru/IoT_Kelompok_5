@@ -169,6 +169,95 @@ impl DriverLedRgb for DriverLedBelumTerverifikasi {
     }
 }
 
+/// Driver LED RGB addressable WS2812B/SK6812 onboard berbasis periferal RMT `esp-hal 1.2.2`.
+/// Hanya mengirim ulang pulsa RMT ketika warna berubah agar tidak memblokir loop utama.
+#[cfg(all(
+    target_arch = "xtensa",
+    any(feature = "led-gpio48", feature = "led-gpio38")
+))]
+pub struct DriverLedWs2812Rmt<'ch> {
+    channel: Option<esp_hal::rmt::Channel<'ch, esp_hal::Blocking, esp_hal::rmt::Tx>>,
+    pin_gpio: u8,
+    terakhir: RgbColor,
+    sudah_kirim: bool,
+}
+
+#[cfg(all(
+    target_arch = "xtensa",
+    any(feature = "led-gpio48", feature = "led-gpio38")
+))]
+impl<'ch> DriverLedWs2812Rmt<'ch> {
+    /// Membangun driver RMT 80 MHz (`1 tick = 12.5 ns`) untuk satu LED WS2812B/SK6812.
+    pub fn baru(
+        channel: esp_hal::rmt::Channel<'ch, esp_hal::Blocking, esp_hal::rmt::Tx>,
+        pin_gpio: u8,
+    ) -> Self {
+        Self {
+            channel: Some(channel),
+            pin_gpio,
+            terakhir: RgbColor::MATI,
+            sudah_kirim: false,
+        }
+    }
+}
+
+#[cfg(all(
+    target_arch = "xtensa",
+    any(feature = "led-gpio48", feature = "led-gpio38")
+))]
+impl DriverLedRgb for DriverLedWs2812Rmt<'_> {
+    fn status_pin(&self) -> StatusPinLedBoard {
+        StatusPinLedBoard::TerverifikasiOnboard {
+            pin_gpio: self.pin_gpio,
+        }
+    }
+
+    fn terapkan_warna(&mut self, warna: RgbColor) {
+        if self.sudah_kirim && warna == self.terakhir {
+            return;
+        }
+        use esp_hal::gpio::Level;
+        use esp_hal::rmt::PulseCode;
+
+        // WS2812B @ 80 MHz (12.5 ns/tick): T0H=400ns(32), T0L=850ns(68), T1H=800ns(64), T1L=450ns(36)
+        let bit0 = PulseCode::new(Level::High, 32, Level::Low, 68);
+        let bit1 = PulseCode::new(Level::High, 64, Level::Low, 36);
+        let mut pulsa = [PulseCode::end_marker(); 25];
+
+        // Urutan kanal standar WS2812B/SK6812 adalah GRB (MSB terlebih dahulu).
+        let bytes = [warna.g, warna.r, warna.b];
+        let mut idx = 0usize;
+        for byte in bytes {
+            for shift in (0..8).rev() {
+                pulsa[idx] = if ((byte >> shift) & 1) != 0 {
+                    bit1
+                } else {
+                    bit0
+                };
+                idx += 1;
+            }
+        }
+        pulsa[24] = PulseCode::end_marker();
+
+        if let Some(ch) = self.channel.take() {
+            match ch.transmit(&pulsa) {
+                Ok(tx) => match tx.wait() {
+                    Ok(ch_back) => self.channel = Some(ch_back),
+                    Err((_e, ch_back)) => self.channel = Some(ch_back),
+                },
+                Err((_e, ch_back)) => self.channel = Some(ch_back),
+            }
+        }
+
+        self.terakhir = warna;
+        self.sudah_kirim = true;
+    }
+
+    fn warna_terakhir(&self) -> RgbColor {
+        self.terakhir
+    }
+}
+
 /// Pola perilaku visual LED non-blocking selama siklus hidup firmware dan OTA.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PolaLedOta {

@@ -40,9 +40,11 @@ use iot_kelompok5_firmware::inferensi::{
     ArtefakModel, InferensiError, WorkingBuffer, jalankan_inferensi,
 };
 use iot_kelompok5_firmware::jaringan::{PengirimTelemetri, TransportOfflineTanpaWifi};
-use iot_kelompok5_firmware::led_indicator::{
-    DriverLedBelumTerverifikasi, DriverLedRgb, cari_warna_versi,
-};
+#[cfg(not(any(feature = "led-gpio48", feature = "led-gpio38")))]
+use iot_kelompok5_firmware::led_indicator::DriverLedBelumTerverifikasi;
+#[cfg(any(feature = "led-gpio48", feature = "led-gpio38"))]
+use iot_kelompok5_firmware::led_indicator::DriverLedWs2812Rmt;
+use iot_kelompok5_firmware::led_indicator::{DriverLedRgb, cari_warna_versi};
 use iot_kelompok5_firmware::model::ACTIVE_MODEL;
 use iot_kelompok5_firmware::ota::{
     CATATAN_DEVIASI_SELF_TEST_SENSOR, KlienOta, PenyimpananFlashEsp32S3, PenyimpananFlashOta,
@@ -192,6 +194,15 @@ fn main() -> ! {
     // 3. Inisialisasi heap internal terbatas di RAM reclaimed bootloader.
     esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: 73744);
 
+    // KHUSUS BINARY -FAILTEST TERISOLASI (I4 / T-OTA-05): sengaja gagal boot untuk memicu rollback bootloader.
+    #[cfg(feature = "ota-failtest")]
+    {
+        println!(
+            "[CH10][FAILTEST] Firmware fail-test terisolasi (I4/T-OTA-05) sengaja panik sebelum SELF_TEST!"
+        );
+        panic!("CH10 failtest intentional boot failure for rollback verification");
+    }
+
     println!("================================================================");
     println!(" IoT Kelompok 5 - Firmware Rust no_std ESP32-S3 (CH07+08+10)    ");
     println!(" Target Modul : ESP32-S3-WROOM-1-N16R8 (16MB Flash / 8MB PSRAM) ");
@@ -239,7 +250,47 @@ fn main() -> ! {
         slot_berjalan,
         &TABEL_VERSI_LED,
     );
+    #[cfg(not(any(feature = "led-gpio48", feature = "led-gpio38")))]
     let mut driver_led = DriverLedBelumTerverifikasi::baru();
+
+    #[cfg(feature = "led-gpio48")]
+    let mut driver_led = {
+        use esp_hal::gpio::Level;
+        use esp_hal::rmt::{Rmt, TxChannelConfig, TxChannelCreator};
+        use esp_hal::time::Rate;
+        let rmt = Rmt::new(peripherals.RMT, Rate::from_mhz(80)).expect("RMT 80 MHz valid");
+        let tx_cfg = TxChannelConfig::default()
+            .with_clk_divider(1)
+            .with_idle_output_level(Level::Low)
+            .with_idle_output(true)
+            .with_carrier_modulation(false);
+        let ch = rmt
+            .channel0
+            .configure_tx(&tx_cfg)
+            .expect("RMT channel0 TX valid")
+            .with_pin(peripherals.GPIO48);
+        DriverLedWs2812Rmt::baru(ch, 48)
+    };
+
+    #[cfg(all(feature = "led-gpio38", not(feature = "led-gpio48")))]
+    let mut driver_led = {
+        use esp_hal::gpio::Level;
+        use esp_hal::rmt::{Rmt, TxChannelConfig, TxChannelCreator};
+        use esp_hal::time::Rate;
+        let rmt = Rmt::new(peripherals.RMT, Rate::from_mhz(80)).expect("RMT 80 MHz valid");
+        let tx_cfg = TxChannelConfig::default()
+            .with_clk_divider(1)
+            .with_idle_output_level(Level::Low)
+            .with_idle_output(true)
+            .with_carrier_modulation(false);
+        let ch = rmt
+            .channel0
+            .configure_tx(&tx_cfg)
+            .expect("RMT channel0 TX valid")
+            .with_pin(peripherals.GPIO38);
+        DriverLedWs2812Rmt::baru(ch, 38)
+    };
+
     let warna_awal = klien_ota.pengendali_led().perbarui(0, &mut driver_led);
     let info_warna = cari_warna_versi(&TABEL_VERSI_LED, FW_VERSION_CODE_AKTIF_DEFAULT)
         .map(|e| e.nama_warna)

@@ -1,11 +1,11 @@
--- Query 1: Kesehatan penerimaan (wajib filter synthetic = false)
+-- Query 1: Kesehatan penerimaan (SQLite, wajib filter synthetic = 0)
 SELECT
     device_id,
-    DATE_TRUNC('hour', received_at) AS jam,
-    COUNT(*) FILTER (WHERE status = 'accepted') AS diterima,
-    COUNT(*) FILTER (WHERE status = 'rejected') AS ditolak,
-    COUNT(*) FILTER (WHERE status = 'duplicate') AS duplikat
-FROM telemetry_ingest_log
-WHERE synthetic = false
-GROUP BY device_id, DATE_TRUNC('hour', received_at)
+    strftime('%Y-%m-%d %H:00:00', ts_terima) AS jam,
+    SUM(CASE WHEN status = 'diterima' THEN 1 ELSE 0 END) AS diterima,
+    SUM(CASE WHEN status = 'ditolak' THEN 1 ELSE 0 END) AS ditolak,
+    SUM(CASE WHEN status = 'duplikat' THEN 1 ELSE 0 END) AS duplikat
+FROM audit_penerimaan
+WHERE synthetic = 0
+GROUP BY device_id, strftime('%Y-%m-%d %H:00:00', ts_terima)
 ORDER BY jam, device_id;

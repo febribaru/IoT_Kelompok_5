@@ -1,9 +1,25 @@
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 STAT_PATH = ROOT / "hasil" / "stat.json"
 OUT_PATH = ROOT / "laporan" / "nilai.tex"
+
+LATEX_ESCAPES = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+}
+ESCAPE_RE = re.compile(r"[\\&%$#_{}]")
+
+def escape_latex(val) -> str:
+    return ESCAPE_RE.sub(lambda m: LATEX_ESCAPES[m.group(0)], str(val))
 
 def main():
     if not STAT_PATH.exists():
@@ -13,23 +29,26 @@ def main():
     with STAT_PATH.open("r", encoding="utf-8") as f:
         s = json.load(f)
 
+    def cmd(nama: str, key: str, default) -> str:
+        return f"\\newcommand{{\\{nama}}}{{{escape_latex(s.get(key, default))}}}"
+
     lines = [
-        f"\\newcommand{{\\periodeAwal}}{{{s.get('periode_awal', 'TBA')}}}",
-        f"\\newcommand{{\\periodeAkhir}}{{{s.get('periode_akhir', 'TBA')}}}",
-        f"\\newcommand{{\\waktuBangkit}}{{{s.get('waktu_bangkit', 'TBA')}}}",
-        f"\\newcommand{{\\versiPembangkit}}{{{s.get('versi_pembangkit', '1.0.0')}}}",
-        f"\\newcommand{{\\jumlahPerangkat}}{{{s.get('jumlah_perangkat', 0)}}}",
-        f"\\newcommand{{\\barisDipakai}}{{{s.get('baris_dipakai', 0)}}}",
-        f"\\newcommand{{\\barisDikecualikan}}{{{s.get('baris_dikecualikan', 0)}}}",
-        f"\\newcommand{{\\hashStat}}{{{s.get('sha256_stat', 'TBA')}}}",
-        f"\\newcommand{{\\pesanDiterima}}{{{s.get('pesan_diterima', 0)}}}",
-        f"\\newcommand{{\\pesanDitolak}}{{{s.get('pesan_ditolak', 0)}}}",
-        f"\\newcommand{{\\pesanDuplikat}}{{{s.get('pesan_duplikat', 0)}}}",
-        f"\\newcommand{{\\lajuPenolakan}}{{{s.get('laju_penolakan', 0.0)}}}",
-        f"\\newcommand{{\\latensiMedian}}{{{s.get('latensi_median_ms', 0.0)}}}",
-        f"\\newcommand{{\\latensiPsembilanlima}}{{{s.get('latensi_p95_ms', 0.0)}}}",
-        f"\\newcommand{{\\kampanyeOtaBerhasil}}{{{s.get('ota_berhasil', 0)}}}",
-        f"\\newcommand{{\\kampanyeOtaRollback}}{{{s.get('ota_rollback', 0)}}}",
+        cmd("periodeAwal", "periode_awal", "TBA"),
+        cmd("periodeAkhir", "periode_akhir", "TBA"),
+        cmd("waktuBangkit", "waktu_bangkit", "TBA"),
+        cmd("versiPembangkit", "versi_pembangkit", "1.0.0"),
+        cmd("jumlahPerangkat", "jumlah_perangkat", 0),
+        cmd("barisDipakai", "baris_dipakai", 0),
+        cmd("barisDikecualikan", "baris_dikecualikan", 0),
+        cmd("hashStat", "sha256_stat", "TBA"),
+        cmd("pesanDiterima", "pesan_diterima", 0),
+        cmd("pesanDitolak", "pesan_ditolak", 0),
+        cmd("pesanDuplikat", "pesan_duplikat", 0),
+        cmd("lajuPenolakan", "laju_penolakan", 0.0),
+        cmd("latensiMedian", "latensi_median_ms", 0.0),
+        cmd("latensiPsembilanlima", "latensi_p95_ms", 0.0),
+        cmd("kampanyeOtaBerhasil", "ota_berhasil", 0),
+        cmd("kampanyeOtaRollback", "ota_rollback", 0),
     ]
 
     OUT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -1,0 +1,3 @@
+# Template kosong rekapitulasi telemetri I2 (minimal 30 menit, mode=replay).
+# Jangan mengisi data palsu atau asumsi selisih nol tanpa memeriksa QoS, duplikat, dan keterlambatan.
+waktu_awal,waktu_akhir,durasi_menit,device_id,firmware_version,firmware_sha256,mode,mqtt_topic,qos,pesan_terbit_5a,pesan_diterima_broker,baris_tersimpan_db_5c,jumlah_duplikat,pesan_ditolak,pesan_terlambat,penjelasan_selisih

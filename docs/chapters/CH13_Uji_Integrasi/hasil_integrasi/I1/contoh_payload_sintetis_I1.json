@@ -1,0 +1,22 @@
+{
+  "_peringatan": "DATA SINTETIS KHUSUS PEMERIKSAAN KONTRAK I1. BUKAN HASIL PERANGKAT NYATA. DILARANG MASUK KE STATISTIK/LAPORAN PDF I5.",
+  "synthetic_test_only": true,
+  "bukan_hasil_perangkat_nyata": true,
+  "schema_version": 1,
+  "device_id": "esp32s3-kel5-sintetis-i1",
+  "msg_id": "i1-synthetic-0001",
+  "mode": "replay",
+  "ts": 0,
+  "ts_sync": false,
+  "uptime_ms": 12000,
+  "fw_version": "0.1.0",
+  "model_ver": "0.0.0-synthetic-contract-check",
+  "sample_id": 1,
+  "batch_id": 1,
+  "source": "synthetic_contract_i1",
+  "infer_us": 0,
+  "pred_idx": 0,
+  "pred_label": 1,
+  "max_score": 0.0,
+  "scores": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}

@@ -1,0 +1,99 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{courier}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{amsmath, graphicx, booktabs, tabularx, longtable}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[numbers, sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+% Seluruh angka hasil statistik disisipkan dari nilai.tex
+\input{nilai}
+
+\title{Laporan Penugasan Teknologi IoT:\\
+Sistem IoT Terintegrasi untuk Inferensi Sensor Gas (Dataset D2)}
+\author{%
+  \textbf{Kelompok 5 --- Kelas 5A \& 5C}\\[0.6em]
+  \begin{tabular}{c@{\hspace{2.5em}}c}
+    Rahma Putra & Febri Firmansyah \\[0.2em]
+    Imelda Luthfi K.R & Naufaliano Saputra
+  \end{tabular}
+}
+\date{Semester Ganjil 2026/2027}
+
+\begin{document}
+\maketitle
+
+\section{Ringkasan}
+Laporan ini mendokumentasikan perancangan, implementasi, dan pengujian sistem IoT terintegrasi menggunakan alur Python $\rightarrow$ TinyML ESP32-S3 (Embedded Rust) $\rightarrow$ MQTT $\rightarrow$ Cloud Platform $\rightarrow$ OTA $\rightarrow$ Pelaporan Statistik Otomatis. Sumber data yang digunakan adalah \textit{Gas Sensor Array Drift Dataset at Different Concentrations} (D2)~\cite{vergara2013d2, vergara2012drift} yang terdiri atas 13.910 sampel, 10 batch, dan 128 fitur. Pengujian perangkat dilakukan melalui mode \textit{replay} pada ESP32-S3 tanpa sensor gas fisik maupun ADC eksternal ADS1115.
+
+\section{Administrasi dan Inventaris Perangkat}
+\begin{table}[htbp]
+\centering
+\caption{Inventaris perangkat dan infrastruktur Kelompok 5 (5A \& 5C).}
+\begin{tabularx}{\textwidth}{@{}p{4.8cm}X@{}}
+\toprule
+Komponen & Spesifikasi / Keterangan \\
+\midrule
+Mikrokontroler & ESP32-S3 (\texttt{[ISI VARIAN DARI FISIK PAPAN]}) \\
+Sensor gas fisik \& ADS1115 & Tidak digunakan (pengujian memakai mode \textit{replay} dataset D2) \\
+Broker MQTT & \texttt{[ISI ALAMAT, PORT, STATUS TLS dari Boy]} \\
+Basis data \& Platform & \texttt{[ISI VERSI \& SPESIFIKASI dari Boy]} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data dan Pembagiannya}
+Himpunan data D2 berlisensi CC BY 4.0 dengan DOI \texttt{10.24432/C5MK6M}~\cite{vergara2013d2}. Artikel rujukan kalibrasi mengikuti~\cite{rodriguezlujan2014calibration}. Pembagian data menerapkan protokol \textit{Leave-One-Batch-Out} arah maju untuk mencegah kebocoran data temporal.
+
+\section{Metadata dan Kesehatan Penerimaan}
+\begin{table}[htbp]
+\centering
+\caption{Metadata laporan otomatis dan ringkasan penerimaan.}
+\begin{tabularx}{\textwidth}{@{}p{5.4cm}X@{}}
+\toprule
+Periode data & \periodeAwal{} sampai \periodeAkhir{} \\
+Dibangkitkan pada & \waktuBangkit{} \\
+Versi pembangkit & \versiPembangkit{} \\
+Jumlah perangkat & \jumlahPerangkat{} \\
+Baris masuk perhitungan & \barisDipakai{} \\
+Baris dikecualikan & \barisDikecualikan{} (sintetis dan di luar rentang) \\
+SHA-256 \texttt{stat.json} & \texttt{\hashStat{}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pada periode ini platform menerima \pesanDiterima{} pesan, menolak \pesanDitolak{} pesan, dan membuang \pesanDuplikat{} duplikat dengan laju penolakan \lajuPenolakan{}\%. Kelatenan ujung ke ujung tercatat memiliki median \latensiMedian{}~ms dan persentil ke-95 sebesar \latensiPsembilanlima{}~ms. Kampanye OTA mencatat \kampanyeOtaBerhasil{} pembaruan berhasil dan \kampanyeOtaRollback{} \textit{rollback}.
+
+\section{Metode}
+Jelaskan alur pra-pemrosesan Python, arsitektur firmware Embedded Rust, kontrak topik MQTT, protokol OTA A/B, dan skema basis data sesuai progres Rahma Putra, Febri Firmansyah, dan Naufaliano Saputra.
+
+\section{Hasil dan Pengujian}
+Sajikan grafik keluaran \texttt{gnuplot} (file PDF di folder \texttt{gbr/}) serta rujuk matriks pengujian Lampiran C lengkap dengan nama berkas bukti untuk pengujian T-DAT, T-VAL, T-MOD, T-INF, T-MQTT, T-OTA, dan uji integrasi I1--I6.
+
+\section{Keterbatasan dan Butir Belum Selesai}
+\begin{itemize}
+  \item Pengujian perangkat menggunakan mode \textit{replay} dataset D2 sehingga tidak dapat diklaim sebagai akurasi pengenalan gas nyata di ruangan.
+  \item Penyesuaian Bab 8 (mode \textit{live}) dan pemeriksaan ADC pada tahap \texttt{SELF\_TEST} memerlukan konfirmasi dosen pengampu.
+\end{itemize}
+
+\section{Pernyataan Integritas}
+Kami yang bertanda tangan di bawah ini menyatakan bahwa:
+\begin{enumerate}
+  \item Pembagian kerja yang tertulis pada laporan ini sesuai dengan pengerjaan sebenarnya di antara Rahma Putra, Febri Firmansyah, Imelda Luthfi K.R, dan Naufaliano Saputra.
+  \item Seluruh angka kinerja pada laporan ini berasal dari berkas keluaran pengujian yang tercatat, bukan dari ingatan atau tangkapan layar.
+  \item Pekerjaan yang belum selesai telah dicatat secara terbuka pada bagian Keterbatasan.
+  \item Pernyataan yang belum dapat diverifikasi telah ditandai eksplisit sebagai \texttt{[PERLU VERIFIKASI]} beserta alasannya.
+  \item Arsip penyerahan ini bebas dari kredensial, kata sandi, token, maupun kunci privat.
+\end{enumerate}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referensi}
+\end{document}

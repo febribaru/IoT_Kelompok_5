@@ -7,7 +7,7 @@ KERJA="$(mktemp -d)"
 trap 'rm -rf "$KERJA"' EXIT
 
 echo "[1/4] Jalankan query SQL (SQLite)..."
-# sqlite3 -header -csv ../cloud/database/platform.db < query/01_kesehatan_penerimaan.sql > ../hasil/dat/penerimaan.csv
+# sqlite3 -header -csv ../cloud/database/iot5_platform.db < query/01_kesehatan_penerimaan.sql > ../hasil/dat/penerimaan.csv
 
 echo "[2/4] Bangkitkan nilai.tex dari hasil/stat.json..."
 python3 tools/bangkit_nilai.py

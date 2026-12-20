@@ -10,8 +10,8 @@ Dokumen ini menjadi meja pemeriksaan silang antara kontrak sisi **Kelas 5A** (ya
 |---|---|---|---|---|
 | **Artefak Model Python → Firmware Rust** | Putra (CH05) ↔ Febri (CH07) | — | Menunggu artefak Putra | [`tools/ekspor_bobot.py`](../../../tools/ekspor_bobot.py) |
 | **Protokol Serial Replay (`mode: "replay"`)** | Febri (CH08) | — | Sisi protokol v1 siap | [`docs/chapters/CH08_Replay_Live/protokol_serial.md`](../CH08_Replay_Live/protokol_serial.md) |
-| **Telemetri JSON → MQTT** | Febri (`telemetri.rs`) | Boy (CH09) | **Belum disepakati** (menunggu skema CH09 Boy) | [`firmware/src/telemetri.rs`](../../../firmware/src/telemetri.rs), [`mqtt/schemas/README.md`](../../../mqtt/schemas/README.md) |
-| **Kontrak OTA Lampiran B (`manifest`, `chunk`, `status`, `ack`)** | Febri (CH10) | Boy (OTA Server) | Sisi klien 5A siap; **menunggu konfirmasi 5C** | [`firmware/src/ota.rs`](../../../firmware/src/ota.rs), [`ota/manifests/contoh_manifes_lampiran_b.json`](../../../ota/manifests/contoh_manifes_lampiran_b.json) |
+| **Telemetri JSON → MQTT** | Febri (`telemetri.rs`) | Boy (CH09) | **`BEKU_V1.0` & selaras (`078e478`)** | [`firmware/src/telemetri.rs`](../../../firmware/src/telemetri.rs), [`mqtt/kontrak_mqtt_v1.0.md`](../../../mqtt/kontrak_mqtt_v1.0.md) |
+| **Kontrak OTA Lampiran B (`offer`, `chunk`, `status`, `ack`)** | Febri (CH10) | Boy (OTA Server) | **`BEKU_V1.0` & selaras (`078e478`)** | [`firmware/src/ota.rs`](../../../firmware/src/ota.rs), [`ota/kontrak_ota_v1.0.md`](../../../ota/kontrak_ota_v1.0.md), [`ota/manifests/contoh_manifes_lampiran_b.json`](../../../ota/manifests/contoh_manifes_lampiran_b.json) |
 | **Database → Statistik & Laporan PDF** | — | Boy (CH11) ↔ Mel (CH12) | **Belum tersedia** | [`cloud/database/README.md`](../../../cloud/database/README.md), [`tools/reporting/README.md`](../../../tools/reporting/README.md) |
 
 ---

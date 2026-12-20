@@ -5,11 +5,20 @@
 Repository ini menjadi tempat kerja bersama untuk 4 PIC dan 17 chapter. Dokumentasi chapter disimpan terpisah dari source code agar tidak terjadi duplikasi program.
 
 ## Mulai dari sini
-1. Baca [`docs/pembagian_pic.md`](docs/pembagian_pic.md) untuk mengetahui PIC dan lokasi pekerjaan.
-2. Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) sebelum membuat perubahan.
-3. Buka folder `docs/chapters/CHxx_.../` sesuai chapter yang dikerjakan.
-4. Simpan **dokumentasi/progres** di folder chapter, tetapi simpan **source code** di folder fungsi sistem yang sesuai.
-5. Ajukan Pull Request ke `develop`; jangan langsung mengubah `main`.
+1. Baca [`docs/pembagian_pic.md`](docs/pembagian_pic.md) untuk mengetahui pembagian 4 PIC dan 17 chapter.
+2. Baca [`docs/arsitektur_alur.md`](docs/arsitektur_alur.md) untuk memahami alur sistem end-to-end.
+3. Baca [`docs/KEPUTUSAN_TEKNIS.md`](docs/KEPUTUSAN_TEKNIS.md) untuk memahami batasan hardware dan pengujian.
+4. Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) sebelum membuat branch, commit, atau Pull Request.
+5. Lihat indeks lengkap 17 chapter di [`docs/README.md`](docs/README.md).
+6. Simpan **dokumentasi/progres** di `docs/chapters/CHxx_.../`, tetapi simpan **source code** di folder fungsi sistem yang sesuai.
+7. Ajukan Pull Request dari `feat/...` ke `develop`; jangan langsung mengubah atau merge ke `main`.
+
+## Batasan teknis proyek
+- **Hardware target:** hanya **ESP32-S3** (tidak ada sensor gas fisik, ADC eksternal, atau ADS1115 pada setup saat ini).
+- **Dataset:** menggunakan **Dataset D2** yang diberikan dosen.
+- **Pengujian utama:** menggunakan **mode replay** (bukan pembacaan sensor gas live).
+- **Persetujuan dosen:** persyaratan mode live dan substitusi self-test OTA harus ditandai untuk **persetujuan dosen**, bukan diklaim sudah terpenuhi.
+- **Integritas data:** dilarang mengarang data, timestamp, hasil pengujian, atau bukti yang tidak benar-benar ada.
 
 ## Struktur repository
 | Folder | Isi |

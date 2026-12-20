@@ -1,6 +1,6 @@
 # Chapter 07 — Firmware Rust dan Inferensi ESP32-S3
 
-**PIC:** Febri  
+**PIC:** Febri (5A)  
 **Status:** Belum dimulai  
 **Dokumentasi chapter:** `docs/chapters/CH07_Firmware_Rust/`
 
@@ -24,7 +24,11 @@ Membangun firmware Rust modular pada ESP32-S3 dan menjalankan inferensi model ha
 Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
 
 ## Lokasi file
-Perbarui bagian ini dengan tautan relatif menuju source code, konfigurasi, dan hasil uji yang benar-benar dibuat. Contoh: `../../../firmware/` atau `../../../tests/`.
+- [firmware/](../../../firmware/)
+- [firmware/src/](../../../firmware/src/)
+- [progres.md](./progres.md)
+
+*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
 
 ## Catatan, keputusan, dan kendala
 Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.

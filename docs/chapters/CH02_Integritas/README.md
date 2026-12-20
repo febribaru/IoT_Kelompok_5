@@ -1,6 +1,6 @@
 # Chapter 02 — Ketentuan Integritas dan Standar Dokumen
 
-**PIC:** Mel  
+**PIC:** Mel (5C)  
 **Status:** Belum dimulai  
 **Dokumentasi chapter:** `docs/chapters/CH02_Integritas/`
 
@@ -22,7 +22,11 @@ Menetapkan standar penulisan, integritas data/kode, format dokumentasi, serta at
 Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
 
 ## Lokasi file
-Perbarui bagian ini dengan tautan relatif menuju source code, konfigurasi, dan hasil uji yang benar-benar dibuat. Contoh: `../../../firmware/` atau `../../../tests/`.
+- [docs/KEPUTUSAN_TEKNIS.md](../../KEPUTUSAN_TEKNIS.md)
+- [CONTRIBUTING.md](../../../CONTRIBUTING.md)
+- [progres.md](./progres.md)
+
+*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
 
 ## Catatan, keputusan, dan kendala
 Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.

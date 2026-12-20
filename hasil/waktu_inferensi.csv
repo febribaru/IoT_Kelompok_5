@@ -1,0 +1,3 @@
+# Template kosong pengukuran waktu inferensi >= 1.000 pengulangan pada papan ESP32-S3-WROOM-1-N16R8 (Chapter 7).
+# JANGAN mengisi angka simulasi ke file ini. Wajib berasal dari perangkat keras nyata @ 240 MHz.
+nomor_pengulangan,durasi_us,frekuensi_clock_mhz,kondisi_cache

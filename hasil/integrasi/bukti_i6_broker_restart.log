@@ -1,0 +1,34 @@
+# Bukti Uji Ketahanan I6 — Skenario Broker MQTT Restart (Sisi 5C, Aktual)
+Tanggal (UTC): 2026-12-20
+Host Broker : 10.152.93.246:1883 (Eclipse Mosquitto 2.1.2, allow_anonymous false, ACL aktif)
+Catatan     : Bukti ini HANYA mencakup skenario restart broker MQTT di sisi 5C.
+              Skenario jaringan perangkat putus saat publish in-flight dan ESP32-S3
+              dimatikan paksa berstatus BELUM_DIUJI.
+
+[SEBELUM RESTART]
+t_before_utc          : 2026-12-20T16:54:07.669390Z
+telemetri_inference   : 100 baris (synthetic=0, mode='replay')
+audit_penerimaan      : diterima=100, duplikat=60
+surat_mati            : 0
+
+[GANGGUAN & PEMULIHAN]
+t_broker_killed_utc   : 2026-12-20T16:54:14Z (proses Mosquitto dihentikan)
+t_down_verified_utc   : 2026-12-20T16:54:30.600519Z (probe TCP port 1883 -> timed out)
+t_broker_up_utc       : 2026-12-20T16:55:03.890066Z (probe TCP port 1883 -> BROKER_UP)
+durasi_jeda_total_s   : ~49.89 detik (termasuk jeda verifikasi manual DOWN -> restart)
+pesan_in_flight       : 0 (tidak ada pengiriman aktif saat restart berlangsung)
+
+[AUTO-RECONNECT KLIEN 5C (TANPA RESTART PROSES)]
+pelanggan_pencatat.py : [PENCATAT] Terhubung ke 10.152.93.246:1883 (rc=Success), subscribe iot5/#
+ingestion_service.py  : [INGESTION] Terhubung ke 10.152.93.246:1883 (rc=Success) (baris ke-2)
+
+[SESUDAH RESTART]
+telemetri_inference   : 100 baris
+audit_penerimaan      : diterima=100, duplikat=60
+surat_mati            : 0
+data_hilang_di_db     : 0 baris (SQLite WAL mode persisten)
+
+[STATUS]
+Skenario broker restart sisi 5C : LULUS (terverifikasi aktual)
+Skenario putus jaringan in-flight: BELUM_DIUJI
+Skenario ESP32-S3 mati paksa     : BELUM_DIUJI

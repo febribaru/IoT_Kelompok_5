@@ -113,6 +113,9 @@ class TestChapter10ContractsAndPartitions(unittest.TestCase):
         data = json.loads(m_path.read_text(encoding="utf-8"))
         actual_fields = {k for k in data.keys() if not k.startswith("_")}
         self.assertEqual(actual_fields, MANDATORY_MANIFEST_FIELDS)
+        self.assertEqual(data["schema_version"], "1.0")
+        self.assertIsInstance(data["ts"], str)
+        self.assertTrue(data["ts"].endswith("Z"))
         self.assertEqual(len(data["fw_sha256"]), 64)
         self.assertEqual(data["chunk_encoding"], "base64")
         self.assertFalse(data["allow_downgrade"])

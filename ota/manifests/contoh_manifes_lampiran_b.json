@@ -1,9 +1,9 @@
 {
-  "_catatan": "Contoh struktur kontrak Manifes OTA sesuai Lampiran B panduan dosen (TANPA kredensial/secret dan BUKAN bukti kampanye produksi).",
-  "schema_version": 1,
+  "_catatan": "Contoh struktur kontrak Manifes OTA v1.0 (BEKU_V1.0) sesuai ota/kontrak_ota_v1.0.md dan Lampiran B (TANPA kredensial/secret dan BUKAN bukti kampanye produksi).",
+  "schema_version": "1.0",
   "campaign_id": "camp-contoh-2026-001",
   "device_id": "esp32s3-kel5-01",
-  "ts": 0,
+  "ts": "2026-12-20T00:00:00Z",
   "fw_version": "0.1.1",
   "fw_version_code": 101,
   "fw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

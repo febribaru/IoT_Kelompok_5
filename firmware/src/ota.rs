@@ -20,8 +20,11 @@ use heapless::String;
 use crate::led_indicator::PengendaliLedOta;
 use crate::ota_crypto::{Sha256Hasher, dekode_base64, hitung_sha256, urai_sha256_hex};
 
-/// Versi skema kontrak JSON OTA Lampiran B yang didukung.
-pub const SCHEMA_VERSION_OTA: u16 = 1;
+/// Versi skema kontrak JSON OTA v1.0 (`BEKU_V1.0`, selaras `ota/kontrak_ota_v1.0.md`).
+pub const SCHEMA_VERSION_OTA: &str = "1.0";
+
+/// Timestamp UTC epoch netral yang dipakai saat `ts_sync == false`.
+pub const TS_BELUM_SINKRON_ISO: &str = "1970-01-01T00:00:00Z";
 
 /// Ukuran sektor hapus NOR Flash pada ESP32-S3 N16R8 (4 KB = 4.096 byte).
 pub const FLASH_SECTOR_SIZE_BYTE: u32 = 4096;
@@ -189,10 +192,10 @@ pub enum EncodingChunk {
 /// Kontrak Manifes OTA sesuai Lampiran B panduan dosen (15 field wajib).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ManifesOta {
-    pub schema_version: u16,
+    pub schema_version: String<8>,
     pub campaign_id: String<64>,
     pub device_id: String<64>,
-    pub ts: u64,
+    pub ts: String<32>,
     pub fw_version: String<32>,
     pub fw_version_code: u32,
     pub fw_sha256: [u8; 32],
@@ -209,7 +212,7 @@ pub struct ManifesOta {
 /// Kontrak muatan `ota/chunk` sesuai Lampiran B panduan dosen (7 field wajib).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HeaderChunkOta {
-    pub schema_version: u16,
+    pub schema_version: String<8>,
     pub campaign_id: String<64>,
     pub device_id: String<64>,
     pub seq: u32,
@@ -229,11 +232,11 @@ pub struct AckChunkOta {
 /// Kontrak pesan Status OTA (`ota/status`) sesuai Lampiran B (16 field wajib).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LaporanStatusOta {
-    pub schema_version: u16,
+    pub schema_version: String<8>,
     pub device_id: String<64>,
     pub msg_id: u32,
-    /// Bernilai `0` ketika `ts_sync == false` (dilarang mengarang jam dinding palsu).
-    pub ts: u64,
+    /// UTC ISO 8601; bernilai `"1970-01-01T00:00:00Z"` ketika `ts_sync == false`.
+    pub ts: String<32>,
     pub ts_sync: bool,
     pub uptime_ms: u64,
     pub campaign_id: String<64>,
@@ -447,7 +450,7 @@ impl<'a> KlienOta<'a> {
         &mut self,
         alasan: &str,
         uptime_ms: u64,
-        ts_tersinkron: Option<u64>,
+        ts_tersinkron: Option<&str>,
     ) -> LaporanStatusOta {
         self.msg_seq = self.msg_seq.wrapping_add(1);
         let mut alasan_s = String::new();
@@ -458,16 +461,26 @@ impl<'a> KlienOta<'a> {
             None => (String::new(), 0, String::new()),
         };
 
-        let (ts, ts_sync) = match ts_tersinkron {
-            Some(t) => (t, true),
-            None => (0, false),
+        let mut schema_ver = String::new();
+        let _ = schema_ver.push_str(SCHEMA_VERSION_OTA);
+
+        let mut ts_s = String::new();
+        let ts_sync = match ts_tersinkron {
+            Some(t) if !t.is_empty() => {
+                let _ = ts_s.push_str(t);
+                true
+            }
+            _ => {
+                let _ = ts_s.push_str(TS_BELUM_SINKRON_ISO);
+                false
+            }
         };
 
         LaporanStatusOta {
-            schema_version: SCHEMA_VERSION_OTA,
+            schema_version: schema_ver,
             device_id: self.device_id.clone(),
             msg_id: self.msg_seq,
-            ts,
+            ts: ts_s,
             ts_sync,
             uptime_ms,
             campaign_id: camp_id,
@@ -538,7 +551,7 @@ impl<'a> KlienOta<'a> {
     }
 
     fn validasi_manifes(&self, m: &ManifesOta) -> Result<(), &'static str> {
-        if m.schema_version != SCHEMA_VERSION_OTA {
+        if m.schema_version.as_str() != SCHEMA_VERSION_OTA {
             return Err("schema_version_tidak_didukung");
         }
         if m.campaign_id.is_empty() || m.fw_version.is_empty() {
@@ -638,7 +651,7 @@ impl<'a> KlienOta<'a> {
         };
 
         // Validasi metadata chunk
-        if hdr.schema_version != SCHEMA_VERSION_OTA
+        if hdr.schema_version.as_str() != SCHEMA_VERSION_OTA
             || hdr.campaign_id != manifes.campaign_id
             || hdr.device_id != self.device_id
             || hdr.total != manifes.chunk_count
@@ -930,7 +943,7 @@ pub fn format_json_status_ota(s: &LaporanStatusOta) -> Result<String<768>, OtaEr
     let mut out: String<768> = String::new();
     write!(
         &mut out,
-        "{{\"schema_version\":{},\"device_id\":\"{}\",\"msg_id\":{},\"ts\":{},\"ts_sync\":{},\"uptime_ms\":{},\"campaign_id\":\"{}\",\"state\":\"{}\",\"state_sebelumnya\":\"{}\",\"alasan\":\"{}\",\"chunk_diterima\":{},\"chunk_total\":{},\"fw_version_berjalan\":\"{}\",\"fw_version_sasaran\":\"{}\",\"slot_aktif\":\"{}\",\"slot_sasaran\":\"{}\"}}",
+        "{{\"schema_version\":\"{}\",\"device_id\":\"{}\",\"msg_id\":{},\"ts\":\"{}\",\"ts_sync\":{},\"uptime_ms\":{},\"campaign_id\":\"{}\",\"state\":\"{}\",\"state_sebelumnya\":\"{}\",\"alasan\":\"{}\",\"chunk_diterima\":{},\"chunk_total\":{},\"fw_version_berjalan\":\"{}\",\"fw_version_sasaran\":\"{}\",\"slot_aktif\":\"{}\",\"slot_sasaran\":\"{}\"}}",
         s.schema_version,
         s.device_id,
         s.msg_id,
@@ -985,9 +998,12 @@ fn ekstrak_nilai_json_mentah<'a>(json: &'a str, kunci: &str) -> Option<&'a str> 
 
 /// Mengurai JSON Manifes OTA Lampiran B secara `#![no_std]` tanpa `serde_json` / alokasi heap.
 pub fn urai_manifes_json(json: &str) -> Result<ManifesOta, OtaError> {
-    let schema_version: u16 = ekstrak_nilai_json_mentah(json, "schema_version")
-        .ok_or(OtaError::FormatJsonTidakValid)?
-        .parse()
+    let mut schema_version = String::new();
+    schema_version
+        .push_str(
+            ekstrak_nilai_json_mentah(json, "schema_version")
+                .ok_or(OtaError::FormatJsonTidakValid)?,
+        )
         .map_err(|_| OtaError::FormatJsonTidakValid)?;
 
     let mut campaign_id = String::new();
@@ -1004,9 +1020,8 @@ pub fn urai_manifes_json(json: &str) -> Result<ManifesOta, OtaError> {
         )
         .map_err(|_| OtaError::FormatJsonTidakValid)?;
 
-    let ts: u64 = ekstrak_nilai_json_mentah(json, "ts")
-        .ok_or(OtaError::FormatJsonTidakValid)?
-        .parse()
+    let mut ts = String::new();
+    ts.push_str(ekstrak_nilai_json_mentah(json, "ts").ok_or(OtaError::FormatJsonTidakValid)?)
         .map_err(|_| OtaError::FormatJsonTidakValid)?;
 
     let mut fw_version = String::new();
@@ -1093,9 +1108,12 @@ pub fn urai_manifes_json(json: &str) -> Result<ManifesOta, OtaError> {
 
 /// Mengurai JSON paket `ota/chunk` Lampiran B secara `#![no_std]`, mengembalikan header dan slice `&str` Base64.
 pub fn urai_chunk_json(json: &str) -> Result<(HeaderChunkOta, &str), OtaError> {
-    let schema_version: u16 = ekstrak_nilai_json_mentah(json, "schema_version")
-        .ok_or(OtaError::FormatJsonTidakValid)?
-        .parse()
+    let mut schema_version = String::new();
+    schema_version
+        .push_str(
+            ekstrak_nilai_json_mentah(json, "schema_version")
+                .ok_or(OtaError::FormatJsonTidakValid)?,
+        )
         .map_err(|_| OtaError::FormatJsonTidakValid)?;
 
     let mut campaign_id = String::new();
@@ -1460,11 +1478,16 @@ mod tests {
         let mut fv = String::new();
         let _ = fv.push_str(fw_ver);
 
+        let mut sv = String::new();
+        let _ = sv.push_str("1.0");
+        let mut ts_s = String::new();
+        let _ = ts_s.push_str("2026-12-20T00:00:00Z");
+
         ManifesOta {
-            schema_version: 1,
+            schema_version: sv,
             campaign_id: cid,
             device_id: did,
-            ts: 0,
+            ts: ts_s,
             fw_version: fv,
             fw_version_code: fw_code,
             fw_sha256: sha_override.unwrap_or_else(|| hitung_sha256(fw_bytes)),
@@ -1518,7 +1541,7 @@ mod tests {
             let akhir = ((mulai + 1024).min(image_baru.len())) as usize;
             let potongan = &image_baru[mulai..akhir];
             let hdr = HeaderChunkOta {
-                schema_version: 1,
+                schema_version: manifes.schema_version.clone(),
                 campaign_id: manifes.campaign_id.clone(),
                 device_id: manifes.device_id.clone(),
                 seq,
@@ -1605,7 +1628,7 @@ mod tests {
             .unwrap();
 
         let hdr = HeaderChunkOta {
-            schema_version: 1,
+            schema_version: manifes_salah.schema_version.clone(),
             campaign_id: manifes_salah.campaign_id.clone(),
             device_id: manifes_salah.device_id.clone(),
             seq: 0,
@@ -1742,10 +1765,10 @@ mod tests {
     #[test]
     fn urai_json_manifes_dan_chunk_lampiran_b_tanpa_heap() {
         let json_m = r#"{
-            "schema_version": 1,
+            "schema_version": "1.0",
             "campaign_id": "camp-01",
             "device_id": "esp32s3-kel5-01",
-            "ts": 0,
+            "ts": "2026-12-20T00:00:00Z",
             "fw_version": "0.1.1",
             "fw_version_code": 101,
             "fw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1764,7 +1787,7 @@ mod tests {
         assert!(!m.allow_downgrade);
 
         let json_c = r#"{
-            "schema_version": 1,
+            "schema_version": "1.0",
             "campaign_id": "camp-01",
             "device_id": "esp32s3-kel5-01",
             "seq": 0,

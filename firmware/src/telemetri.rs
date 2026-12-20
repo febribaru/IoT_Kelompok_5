@@ -1,30 +1,70 @@
 //! Modul pemformatan telemetri hasil inferensi (`#![no_std]`).
 //!
-//! **Aturan Integritas Timestamp (`docs/KEPUTUSAN_TEKNIS.md`):**
-//! - Tidak boleh membuat atau mengarang timestamp akuisisi sensor fisik yang tidak ada pada Dataset D2.
-//! - Payload memisahkan secara eksplisit `uptime_publikasi_ms` (waktu sejak boot perangkat)
-//!   dari metadata rekaman `sample_id` dan `batch_id` Dataset D2.
+//! **Diselaraskan dengan `mqtt/kontrak_mqtt_v1.0.md` (`BEKU_V1.0`):**
+//! - Topik aktif: `iot5/k5/{device_id}/telemetry/inference` (QoS 1, non-retained).
+//! - Wajib memuat **9 medan bersama (Tabel A.3)**:
+//!   `schema_version` (`"1.0"`), `device_id`, `msg_id`, `ts` (UTC ISO 8601),
+//!   `ts_sync` (`bool`), `uptime_ms`, `fw_version`, `mode` (`"replay"`), dan `synthetic`.
+//! - Memuat medan tambahan `telemetry/inference` Dataset D2:
+//!   `model_id`, `model_sha256`, `tugas` (`"klasifikasi"`), `label`, `label_idx` (`0..=5`),
+//!   `skor`, `nilai` (`null`), `nilai_satuan` (`null`), `latensi_inferensi_us`, `sumber_cuplikan`.
+//! - **Aturan Integritas Timestamp (M4 & `docs/KEPUTUSAN_TEKNIS.md`):**
+//!   Jika jam perangkat belum tersinkronisasi, kirim `"ts_sync": false` dan `"ts": "1970-01-01T00:00:00Z"`
+//!   (platform akan menggunakan waktu terima broker sebagai `ts_efektif`).
+//!   Tidak boleh mengarang timestamp pengukuran sensor gas fisik yang tidak ada pada Dataset D2.
 
 use core::fmt::Write;
 use heapless::String;
 
-use crate::akuisisi::SumberAkuisisi;
 use crate::inferensi::HasilInferensi;
 
-/// Kapasitas maksimum buffer JSON telemetri satu sampel di stack (tanpa alokasi heap).
-pub const MAX_TELEMETRI_JSON_LEN: usize = 512;
+/// Versi skema kontrak MQTT beku v1.0 (`BEKU_V1.0`).
+pub const SCHEMA_VERSION_MQTT: &str = "1.0";
 
-/// Struktur data telemetri hasil inferensi yang siap dikirim oleh lapisan jaringan (Chapter 9).
+/// Mode operasi baku proyek Kelompok 5 (D2-only, tanpa mode `live` / sensor fisik).
+pub const MODE_REPLAY_MQTT: &str = "replay";
+
+/// Kapasitas maksimum buffer JSON telemetri satu sampel di stack (`<= 4096 byte` batas V6).
+pub const MAX_TELEMETRI_JSON_LEN: usize = 1024;
+
+/// Timestamp UTC epoch netral yang dikirim saat `ts_sync == false` (M4).
+pub const TS_BELUM_SINKRON_ISO: &str = "1970-01-01T00:00:00Z";
+
+/// Pemetaan resmi `label_idx` (`0..=5`) Dataset D2 (UCI #270, kelas asli `1..=6` → `0..=5`).
+pub const fn nama_label_d2(label_idx: usize) -> &'static str {
+    match label_idx {
+        0 => "etanol",
+        1 => "etilena",
+        2 => "amonia",
+        3 => "asetaldehida",
+        4 => "aseton",
+        5 => "toluena",
+        _ => "tidak_dikenal",
+    }
+}
+
+/// Struktur data telemetri `telemetry/inference` sesuai `mqtt/kontrak_mqtt_v1.0.md` (`BEKU_V1.0`).
 #[derive(Debug, Clone, Copy)]
 pub struct PesanTelemetri<'a> {
     pub device_id: &'a str,
-    pub versi_model: &'a str,
-    pub sample_id: u32,
-    pub batch_id: Option<u8>,
-    pub sumber_data: SumberAkuisisi,
-    /// Waktu uptime perangkat saat pesan dipublikasikan (bukan waktu pengukuran sensor asli).
-    pub uptime_publikasi_ms: u64,
-    pub durasi_inferensi_us: u32,
+    /// ID pesan unik per perangkat untuk deduplikasi `UNIQUE(device_id, msg_id)` (M5).
+    pub msg_id: &'a str,
+    /// Waktu UTC ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`), atau `None` jika jam belum sinkron (`ts_sync: false`).
+    pub ts_utc_iso: Option<&'a str>,
+    /// Waktu hidup perangkat sejak boot dalam milidetik.
+    pub uptime_ms: u64,
+    /// Versi firmware yang sedang berjalan (mis. `"0.1.0"`).
+    pub fw_version: &'a str,
+    /// Penanda data tiruan/uji sintetis (`false` untuk inferensi nyata di ESP32-S3).
+    pub synthetic: bool,
+    /// Identitas model TinyML yang dipakai (mis. `"P2-D2-v1"`).
+    pub model_id: &'a str,
+    /// SHA-256 berkas bobot model dari PIC Putra.
+    pub model_sha256: &'a str,
+    /// Asal cuplikan Dataset D2 (mis. `"D2:batch08:baris00000"`).
+    pub sumber_cuplikan: &'a str,
+    /// Durasi inferensi aktual di ESP32-S3 dalam mikrodetik.
+    pub latensi_inferensi_us: u32,
     pub hasil: &'a HasilInferensi,
 }
 
@@ -35,35 +75,35 @@ pub enum TelemetriError {
     BufferPenuh,
 }
 
-/// Memformat [`PesanTelemetri`] menjadi JSON ringkas ke dalam `heapless::String<512>`.
+/// Memformat [`PesanTelemetri`] ke JSON UTF-8 `telemetry/inference` sesuai kontrak `BEKU_V1.0`.
 pub fn format_json_telemetri(
     pesan: &PesanTelemetri<'_>,
 ) -> Result<String<MAX_TELEMETRI_JSON_LEN>, TelemetriError> {
     let mut out: String<MAX_TELEMETRI_JSON_LEN> = String::new();
 
-    write!(
-        &mut out,
-        "{{\"device_id\":\"{}\",\"model_ver\":\"{}\",\"sample_id\":{},\"batch_id\":",
-        pesan.device_id, pesan.versi_model, pesan.sample_id
-    )
-    .map_err(|_| TelemetriError::BufferPenuh)?;
+    let (ts_str, ts_sync) = match pesan.ts_utc_iso {
+        Some(t) if !t.is_empty() => (t, true),
+        _ => (TS_BELUM_SINKRON_ISO, false),
+    };
 
-    match pesan.batch_id {
-        Some(b) => write!(&mut out, "{b}").map_err(|_| TelemetriError::BufferPenuh)?,
-        None => out
-            .push_str("null")
-            .map_err(|_| TelemetriError::BufferPenuh)?,
-    }
+    let label_str = nama_label_d2(pesan.hasil.indeks_kelas);
 
     write!(
         &mut out,
-        ",\"source\":\"{}\",\"publish_uptime_ms\":{},\"infer_us\":{},\"pred_idx\":{},\"pred_label\":{},\"max_score\":{:.6},\"scores\":[",
-        pesan.sumber_data.sebagai_str(),
-        pesan.uptime_publikasi_ms,
-        pesan.durasi_inferensi_us,
-        pesan.hasil.indeks_kelas,
-        pesan.hasil.id_label,
-        pesan.hasil.skor_maksimum
+        "{{\"schema_version\":\"{}\",\"device_id\":\"{}\",\"msg_id\":\"{}\",\"ts\":\"{}\",\"ts_sync\":{},\"uptime_ms\":{},\"fw_version\":\"{}\",\"mode\":\"{}\",\"synthetic\":{},\"model_id\":\"{}\",\"model_sha256\":\"{}\",\"tugas\":\"klasifikasi\",\"label\":\"{}\",\"label_idx\":{},\"skor\":[",
+        SCHEMA_VERSION_MQTT,
+        pesan.device_id,
+        pesan.msg_id,
+        ts_str,
+        ts_sync,
+        pesan.uptime_ms,
+        pesan.fw_version,
+        MODE_REPLAY_MQTT,
+        pesan.synthetic,
+        pesan.model_id,
+        pesan.model_sha256,
+        label_str,
+        pesan.hasil.indeks_kelas
     )
     .map_err(|_| TelemetriError::BufferPenuh)?;
 
@@ -76,8 +116,13 @@ pub fn format_json_telemetri(
             .map_err(|_| TelemetriError::BufferPenuh)?;
     }
 
-    out.push_str("]}")
-        .map_err(|_| TelemetriError::BufferPenuh)?;
+    write!(
+        &mut out,
+        "],\"nilai\":null,\"nilai_satuan\":null,\"latensi_inferensi_us\":{},\"sumber_cuplikan\":\"{}\"}}",
+        pesan.latensi_inferensi_us, pesan.sumber_cuplikan
+    )
+    .map_err(|_| TelemetriError::BufferPenuh)?;
+
     Ok(out)
 }
 
@@ -87,36 +132,69 @@ mod tests {
     use crate::inferensi::MAX_CLASSES;
 
     #[test]
-    fn json_telemetri_membedakan_uptime_dan_metadata_sampel() {
+    fn json_telemetri_memenuhi_9_field_wajib_mqtt_v1_0_dan_mode_replay() {
         let mut probs = [0.0_f32; MAX_CLASSES];
-        probs[0] = 0.10;
-        probs[1] = 0.85;
+        probs[0] = 0.05;
+        probs[1] = 0.70;
         probs[2] = 0.05;
+        probs[3] = 0.05;
+        probs[4] = 0.10;
+        probs[5] = 0.05;
 
         let hasil = HasilInferensi {
             indeks_kelas: 1,
             id_label: 2,
-            jumlah_kelas: 3,
+            jumlah_kelas: 6,
             skor_mentah: probs,
             probabilitas: probs,
-            skor_maksimum: 0.85,
+            skor_maksimum: 0.70,
         };
 
         let pesan = PesanTelemetri {
             device_id: "esp32s3-kel5-01",
-            versi_model: "0.1.0-test",
-            sample_id: 105,
-            batch_id: Some(4),
-            sumber_data: SumberAkuisisi::VektorAcuanStatis,
-            uptime_publikasi_ms: 12345,
-            durasi_inferensi_us: 210,
+            msg_id: "esp32s3-kel5-01-000000105",
+            ts_utc_iso: None,
+            uptime_ms: 12345,
+            fw_version: "0.1.0",
+            synthetic: false,
+            model_id: "P2-D2-v1",
+            model_sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+            sumber_cuplikan: "D2:batch04:baris00105",
+            latensi_inferensi_us: 210,
             hasil: &hasil,
         };
 
         let json = format_json_telemetri(&pesan).unwrap();
-        assert!(json.contains("\"publish_uptime_ms\":12345"));
-        assert!(json.contains("\"sample_id\":105"));
-        assert!(json.contains("\"batch_id\":4"));
-        assert!(json.contains("\"pred_label\":2"));
+        // 9 field wajib bersama kontrak MQTT v1.0 (BEKU_V1.0)
+        assert!(json.contains("\"schema_version\":\"1.0\""));
+        assert!(json.contains("\"device_id\":\"esp32s3-kel5-01\""));
+        assert!(json.contains("\"msg_id\":\"esp32s3-kel5-01-000000105\""));
+        assert!(json.contains("\"ts\":\"1970-01-01T00:00:00Z\""));
+        assert!(json.contains("\"ts_sync\":false"));
+        assert!(json.contains("\"uptime_ms\":12345"));
+        assert!(json.contains("\"fw_version\":\"0.1.0\""));
+        assert!(json.contains("\"mode\":\"replay\""));
+        assert!(json.contains("\"synthetic\":false"));
+
+        // Field khusus telemetry/inference Dataset D2
+        assert!(json.contains("\"model_id\":\"P2-D2-v1\""));
+        assert!(json.contains("\"tugas\":\"klasifikasi\""));
+        assert!(json.contains("\"label\":\"etilena\""));
+        assert!(json.contains("\"label_idx\":1"));
+        assert!(json.contains("\"nilai\":null"));
+        assert!(json.contains("\"nilai_satuan\":null"));
+        assert!(json.contains("\"latensi_inferensi_us\":210"));
+        assert!(json.contains("\"sumber_cuplikan\":\"D2:batch04:baris00105\""));
+        assert!(json.len() <= 4096);
+    }
+
+    #[test]
+    fn pemetaan_label_d2_sesuai_tabel_kontrak() {
+        assert_eq!(nama_label_d2(0), "etanol");
+        assert_eq!(nama_label_d2(1), "etilena");
+        assert_eq!(nama_label_d2(2), "amonia");
+        assert_eq!(nama_label_d2(3), "asetaldehida");
+        assert_eq!(nama_label_d2(4), "aseton");
+        assert_eq!(nama_label_d2(5), "toluena");
     }
 }

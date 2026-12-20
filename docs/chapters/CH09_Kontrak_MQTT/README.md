@@ -1,7 +1,7 @@
 # Chapter 09 — Kontrak MQTT dan Broker
 
 **PIC:** Boy (5C)  
-**Status:** Proses (Kontrak MQTT v1.0 telah **BEKU_V1.0** pada M2 — menunggu penyelarasan kode `telemetri.rs` & uji broker nyata `I1`/`I2`)  
+**Status:** Proses (**`BEKU_V1.0`** & uji lintas-kelas **`I1` = `PASS`** di LAN — menunggu artefak `CH05` & papan fisik untuk **`I2`**)  
 **Dokumentasi chapter:** `docs/chapters/CH09_Kontrak_MQTT/`
 
 ## Tujuan

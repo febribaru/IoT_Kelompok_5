@@ -6,9 +6,9 @@
 
 | Kode | Milestone | Titik Sinkronisasi | Tenggat | Status Aktual (5A / 5C) | Bukti / Catatan Terbuka |
 |---|---|---|---|---|---|
-| **M1** | Penyiapan data dan lingkungan | — | `[ISI]` | **Proses** | Putra: kartu data D2 & SHA-256 belum di repo. Febri: firmware dasar CH07 sudah ada. Boy: skema DB, konfig broker, & logger M1 sudah ada (broker belum dijalankan di server/lab). |
-| **M2** | Pembekuan kontrak MQTT dan OTA | **WAJIB** | `[ISI]` | **Selesai (dokumen beku & kode selaras)** | `BEKU_V1.0` (`2026-12-20`) + penyelarasan `telemetri.rs`, `ota.rs`, & `contoh_manifes_lampiran_b.json` (`078e478`) lulus uji silang 5C. `I1` berstatus **READY** (`bc35e58`). |
-| **M3** | Model terlatih & ingestion siap | — | `[ISI]` | **Proses** | Putra: pipeline D2/manifes uji belum di repo. Boy: layanan ingestion V1–V8, surat mati, & skema JSON siap (lulus uji unit host; belum diuji broker nyata). |
+| **M1** | Penyiapan data dan lingkungan | — | `[ISI]` | **Selesai (inti)** | Putra: `CH04` (`data_card_D2.md`, `checksums.sha256`, `pemetaan_kelas.csv`) & `CH06` (`manifes_uji.json` Forward LOBO) sudah masuk `main`. Febri: firmware dasar `CH07`. Boy: skema DB, konfig broker, Mosquitto 2.1.2 + ACL `C11` teruji. |
+| **M2** | Pembekuan kontrak MQTT dan OTA | **WAJIB** | `[ISI]` | **Selesai (`BEKU_V1.0` & `I1 PASS`)** | `BEKU_V1.0` + penyelarasan `078e478` + sesi **`I1` live LAN `PASS`** (`a9b2e4a`, `2026-12-20 19:52 WIB`). `data/pemetaan_kelas.csv` cocok dengan `label_idx` `0..5`. |
+| **M3** | Model terlatih & ingestion siap | — | `[ISI]` | **Proses** | Putra: `CH06` manifes uji sudah beku; **menunggu skrip training & artefak model `CH05` + `>= 100` vektor acuan**. Boy: layanan ingestion `V1–V8`, surat mati, & skema JSON lulus uji unit + E2E Mosquitto + `I1` LAN. |
 | **M4** | Inferensi di papan & DB/dasbor/registri awal | — | `[ISI]` | **Proses** | Febri: modul inferensi CH07 ada (uji papan fisik belum). Boy: skema DB final, dasbor D1–D6, & registri OTA siap (uji unit host lulus). |
 | **M5** | Telemetri MQTT ujung ke ujung (`I2`) | — | `[ISI]` | **Belum** | Menunggu pembekuan M2, integrasi MQTT ESP32-S3, replay kontinu ≥30 menit, dan bukti dedup nyata (`T-MQTT-04`). |
 | **M6** | OTA berhasil & rollback (`I3`, `I4`) | — | `[ISI]` | **Proses (unit host)** | Febri: emulator dual-slot CH10 lulus unit host. Boy: server & registri OTA siap (lulus uji unit host). Uji papan fisik + konfirmasi dosen `SELF_TEST` tanpa ADC masih **terbuka**. |

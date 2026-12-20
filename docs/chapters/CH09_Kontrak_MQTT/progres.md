@@ -9,7 +9,8 @@
 | 2026-12-20 | Menyiapkan konfigurasi Mosquitto, ACL minimum privilege, dan pelanggan pencatat M1–M2 | [`mqtt/broker/`](../../../mqtt/broker/) | Selesai (konfig) | Belum diuji di server/broker nyata |
 | 2026-12-20 | Melengkapi seluruh nilai teknis M2 (`tenant=k5`, `device_id=esp32s3-kel5-01`, rate limit, `V6=4096 byte`, `alarm_jenis`, `telemetry/raw` non-aktif, `mode` hanya `replay`, & pemetaan `label_idx` 0–5 dari arsip D2) | [`mqtt/kontrak_mqtt_v1.0.md`](../../../mqtt/kontrak_mqtt_v1.0.md) | Selesai (usulan v1.0) | Disampaikan ke Putra & Febri untuk konfirmasi/tanda tangan akhir |
 | 2026-12-20 | Pembekuan resmi Kontrak MQTT v1.0 (`BEKU_V1.0`) setelah disetujui Putra (5A), Febri (5A), dan Boy (5C) | [`mqtt/kontrak_mqtt_v1.0.md`](../../../mqtt/kontrak_mqtt_v1.0.md) | Selesai (M2 beku) | Simpan screenshot/bukti persetujuan chat; lanjutkan penyelarasan kode `telemetri.rs` sebelum `I1`/`I2` |
-| — | Uji publish/subscribe nyata dengan broker & ESP32-S3 (`I1`, `T-MQTT-01..06`) | — | Belum | Menunggu setup broker aktif & penyelarasan `telemetri.rs` |
+| 2026-12-20 | Uji broker Mosquitto 2.1.2 lokal (port `18883`) + `paho-mqtt 2.2.0` + `mqtt/broker/acl.conf` | [`tests/cloud/test_acl_broker.py`](../../../tests/cloud/test_acl_broker.py) | **LULUS (lokal)** | Pub/sub positif `telemetry/inference` & `ota/offer` (dari `svc_ota_5c`) lulus; publish terlarang perangkat ke `ota/offer` & `ota/chunk` ditolak |
+| — | Uji publish/subscribe nyata dengan ESP32-S3 (`I1`, `I2`, `T-MQTT-01..06`) | — | Belum | Menunggu penyelarasan `telemetri.rs` & papan fisik Febri |
 
 ## Dependensi
 - Chapter yang dibutuhkan: CH04/CH05 (pemetaan `label_idx` 0–5 D2 dari Putra), CH07/CH08 (format JSON `firmware/src/telemetri.rs` dari Febri), CH10 (format manifes/status OTA).

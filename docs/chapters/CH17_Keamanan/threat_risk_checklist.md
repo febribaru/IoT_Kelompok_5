@@ -30,10 +30,10 @@
 - [x] Nilai numerik dicek tipenya secara ketat; kegagalan ditolak ke `surat_mati`.
 - [x] Nilai teks (`label`, `pesan`, `jenis`, `fw_version`, `reset_reason`, dll.) dibersihkan dengan **allowlist regex** (`[^A-Za-z0-9 _.,:;()/-]`) sebelum disimpan ke DB (`T-SEC-01`, `T-SEC-02`).
 - [x] Di dashboard (`cloud/dashboard/app.js`), seluruh data di-escape HTML (`esc()`) sebelum dirender ke DOM.
-- [ ] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — **hasil audit branch `origin/feat/ch02-ch03-dokumentasi-mel` (`aed947e`):**
-  - `laporan/jalankan.sh` sudah memakai `-no-shell-escape` (`OK`), **belum** memakai `timeout 120` maupun `-output-directory "$KERJA"` (wajib ditambah sebelum merge).
-  - `laporan/tools/bangkit_nilai.py` belum meng-escape karakter khusus LaTeX (`&`, `%`, `$`, `#`, `_`, `{`, `}`, `\`) dari `stat.json` (`T-SEC-01`).
-  - `laporan/query/01_kesehatan_penerimaan.sql` masih memakai sintaks PostgreSQL (`telemetry_ingest_log`, `DATE_TRUNC`, `synthetic = false`); perlu disesuaikan ke SQLite `audit_penerimaan` (`KONTRAK_DATA_CH12.md`).
+- [x] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — *diperbaiki di branch `origin/feat/ch02-ch03-dokumentasi-mel` (`eb6b525`), menunggu merge ke `main`*:
+  - `laporan/jalankan.sh` sudah memakai `-no-shell-escape`, `timeout 120`, & `-output-directory "$KERJA"` (`mktemp -d`). *(Catatan kecil: komentar path DB tertulis `platform.db`, default kami `iot5_platform.db`.)*
+  - `laporan/tools/bangkit_nilai.py` sudah menambahkan `escape_latex()` (`T-SEC-01`).
+  - `laporan/query/01_kesehatan_penerimaan.sql` sudah disesuaikan ke SQLite `audit_penerimaan` (`synthetic = 0`).
 
 ## 4. Integritas Berkas SHA-256 (Tabel 17.1)
 | Berkas | PIC | Status |
@@ -41,8 +41,8 @@
 | Arsip dataset D2 | Putra (5A) | Selesai (`data/checksums.sha256`) |
 | `manifes_uji.json` | Putra (5A) | Selesai (`data/manifes_uji.sha256`) |
 | Berkas bobot hasil ekspor | Putra (5A) | Tersedia (`hasil/model/artefak_model_putra.json`, `logistic_regression_final.joblib`) |
-| Biner firmware setiap versi | Febri (5A) & Boy (5C) | **Rilis terdaftar:** `v0.1.0` & `v0.1.1` cocok 100% di `hasil/registri_firmware.csv`. **Temuan:** `checksums_failtest.sha256` terpotong 3 hex (`61` vs `64` char aktual) — perlu diperbaiki Febri sebelum `I4`. |
-| `stat.json` & PDF laporan otomatis | Mel (5C) | Draf di branch `origin/feat/ch02-ch03-dokumentasi-mel` |
+| Biner firmware setiap versi | Febri (5A) & Boy (5C) | **Semua cocok 100%:** `v0.1.0` & `v0.1.1` di `hasil/registri_firmware.csv`; checksum `failtest` (64 char) sudah diperbaiki Febri (`edd8f84`, `match=True`). |
+| `stat.json` & PDF laporan otomatis | Mel (5C) | Draf & perbaikan keamanan di branch `origin/feat/ch02-ch03-dokumentasi-mel` (`eb6b525`) |
 
 ## 5. Daftar Periksa Keamanan Sebelum Penyerahan (Tabel F.2)
 - [x] `.env.example` tersedia dengan nilai kosong.

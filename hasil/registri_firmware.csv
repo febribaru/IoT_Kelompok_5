@@ -1,0 +1,3 @@
+fw_version,fw_version_code,fw_sha256,fw_size_byte,tanggal_unggah,catatan_perubahan
+0.1.0,100,f92213642353b171a0749bdab63e2c5b31643d46cd6aa26a65be643f4220e1f2,154400,2026-12-20T15:16:17Z,"Baseline Slot A CH10 (psram-octal,led-gpio48; Biru)"
+0.1.1,101,5edbdd801c5d44a80d68a05ef086d9178c8173698ef71a607d0eea9909f2df15,154400,2026-12-20T15:16:17Z,"Kandidat OTA I3 / T-OTA-01 (psram-octal,led-gpio48; Hijau)"

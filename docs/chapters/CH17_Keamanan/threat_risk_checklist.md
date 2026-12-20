@@ -30,16 +30,19 @@
 - [x] Nilai numerik dicek tipenya secara ketat; kegagalan ditolak ke `surat_mati`.
 - [x] Nilai teks (`label`, `pesan`, `jenis`, `fw_version`, `reset_reason`, dll.) dibersihkan dengan **allowlist regex** (`[^A-Za-z0-9 _.,:;()/-]`) sebelum disimpan ke DB (`T-SEC-01`, `T-SEC-02`).
 - [x] Di dashboard (`cloud/dashboard/app.js`), seluruh data di-escape HTML (`esc()`) sebelum dirender ke DOM.
-- [ ] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — koordinasi dengan Mel (CH12).
+- [ ] Verifikasi `pdflatex -no-shell-escape` dengan `timeout` dan direktori kerja terpisah (`T-SEC-03`) — **hasil audit branch `origin/feat/ch02-ch03-dokumentasi-mel` (`aed947e`):**
+  - `laporan/jalankan.sh` sudah memakai `-no-shell-escape` (`OK`), **belum** memakai `timeout 120` maupun `-output-directory "$KERJA"` (wajib ditambah sebelum merge).
+  - `laporan/tools/bangkit_nilai.py` belum meng-escape karakter khusus LaTeX (`&`, `%`, `$`, `#`, `_`, `{`, `}`, `\`) dari `stat.json` (`T-SEC-01`).
+  - `laporan/query/01_kesehatan_penerimaan.sql` masih memakai sintaks PostgreSQL (`telemetry_ingest_log`, `DATE_TRUNC`, `synthetic = false`); perlu disesuaikan ke SQLite `audit_penerimaan` (`KONTRAK_DATA_CH12.md`).
 
 ## 4. Integritas Berkas SHA-256 (Tabel 17.1)
 | Berkas | PIC | Status |
 |---|---|---|
-| Arsip dataset D2 | Putra (5A) | Terbuka |
-| `manifes_uji.json` | Putra (5A) | Terbuka |
-| Berkas bobot hasil ekspor | Putra (5A) | Terbuka |
-| Biner firmware setiap versi | Febri (5A) & Boy (5C) | Skema `registri_firmware.fw_sha256` & `ota_server.py` siap; biner rilis nyata menunggu M6 |
-| `stat.json` & PDF laporan otomatis | Mel (5C) | Terbuka |
+| Arsip dataset D2 | Putra (5A) | Selesai (`data/checksums.sha256`) |
+| `manifes_uji.json` | Putra (5A) | Selesai (`data/manifes_uji.sha256`) |
+| Berkas bobot hasil ekspor | Putra (5A) | Tersedia (`hasil/model/artefak_model_putra.json`, `logistic_regression_final.joblib`) |
+| Biner firmware setiap versi | Febri (5A) & Boy (5C) | **Rilis terdaftar:** `v0.1.0` & `v0.1.1` cocok 100% di `hasil/registri_firmware.csv`. **Temuan:** `checksums_failtest.sha256` terpotong 3 hex (`61` vs `64` char aktual) — perlu diperbaiki Febri sebelum `I4`. |
+| `stat.json` & PDF laporan otomatis | Mel (5C) | Draf di branch `origin/feat/ch02-ch03-dokumentasi-mel` |
 
 ## 5. Daftar Periksa Keamanan Sebelum Penyerahan (Tabel F.2)
 - [x] `.env.example` tersedia dengan nilai kosong.

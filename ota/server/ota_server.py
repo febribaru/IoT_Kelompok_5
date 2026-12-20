@@ -58,7 +58,7 @@ class OtaServerEngine:
         catatan: str,
         registry_csv: Path | None = None,
     ) -> dict:
-        if "failtest" in fw_version.lower():
+        if "failtest" in fw_version.lower() or "failtest" in bin_path.name.lower():
             raise ValueError(
                 "Keamanan OTA (Bab 10.4): firmware bertanda '-failtest' tidak boleh didaftarkan ke registri biasa."
             )

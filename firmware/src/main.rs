@@ -5,27 +5,34 @@
     reason = "mem::forget tidak aman digunakan pada tipe esp_hal yang memegang buffer DMA/periferal."
 )]
 
-//! Binary utama firmware bare-metal `no_std` untuk **ESP32-S3-WROOM-1-N16R8** (Chapter 7).
+//! Binary utama firmware bare-metal `no_std` untuk **ESP32-S3-WROOM-1-N16R8** (Chapter 7 & Chapter 8).
 //!
-//! Fungsi binary ini pada Chapter 7:
+//! Fungsi binary ini:
 //! 1. Menginisialisasi clock CPU ESP32-S3 ke frekuensi maksimum (240 MHz).
 //! 2. Mengamankan pin internal modul N16R8 (`GPIO27`..`GPIO37`) yang terhubung ke
 //!    16 MB Quad SPI Flash dan 8 MB Octal SPI PSRAM.
 //! 3. Menginisialisasi Octal SPI PSRAM (bila fitur `psram-octal` aktif) dan melaporkan
 //!    alamat serta ukuran memori eksternal yang benar-benar terpetakan oleh MMU.
 //! 4. Melaporkan anggaran memori statis (`WorkingBuffer`) dan status artefak `model::ACTIVE_MODEL`.
-//! 5. Menyediakan fungsi eksekusi uji vektor acuan (>= 100 sampel) dan pengukuran waktu
-//!    inferensi (>= 1.000 pengulangan) secara offline **tanpa Wi-Fi** begitu model terlatih
-//!    dari PIC Putra diekspor melalui `tools/ekspor_bobot.py`.
+//! 5. Menjalankan **Mesin Replay Serial Chapter 8** secara non-blocking melalui `UART0`
+//!    (`GPIO43` TX / `GPIO44` RX @ 115.200 baud secara default) atau `USB_SERIAL_JTAG`
+//!    (bila fitur `serial-usb-jtag` diaktifkan), menggunakan implementasi preprocessing dan
+//!    inferensi Chapter 7 secara langsung tanpa Wi-Fi dan tanpa mode live sensor.
 
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
 use esp_hal::main;
-use esp_hal::time::{Duration, Instant};
+use esp_hal::time::Instant;
 use esp_println::println;
 
 #[cfg(feature = "psram-octal")]
 use esp_hal::psram::{FlashFreq, Psram, PsramConfig, PsramMode, PsramSize, SpiRamFreq};
+
+#[cfg(not(feature = "serial-usb-jtag"))]
+use esp_hal::uart::{Config as UartConfig, Uart};
+
+#[cfg(feature = "serial-usb-jtag")]
+use esp_hal::usb::usb_serial_jtag::UsbSerialJtag;
 
 use iot_kelompok5_firmware::akuisisi::{PenyediaVektorStatis, SampelStatis, SumberSampel};
 use iot_kelompok5_firmware::diagnostik::{
@@ -38,17 +45,21 @@ use iot_kelompok5_firmware::jaringan::{PengirimTelemetri, TransportOfflineTanpaW
 use iot_kelompok5_firmware::model::ACTIVE_MODEL;
 use iot_kelompok5_firmware::ota::{ManajerOta, SlotPartisiOta, StubOtaChapter7};
 use iot_kelompok5_firmware::preprocessing::MAX_FEATURES;
+use iot_kelompok5_firmware::replay::MesinReplay;
 
 extern crate alloc;
 
 // App descriptor wajib untuk kompatibilitas bootloader ESP-IDF & tabel partisi OTA.
 esp_bootloader_esp_idf::esp_app_desc!();
 
-/// Frekuensi clock CPU target saat pengukuran waktu inferensi pada ESP32-S3 (240 MHz).
+/// Frekuensi clock CPU target saat inferensi pada ESP32-S3 (240 MHz).
 const FREKUENSI_CPU_MHZ: u16 = 240;
 
-/// Menjalankan evaluasi vektor acuan di papan tanpa Wi-Fi dan mencetak format CSV ke serial
-/// agar dapat ditangkap langsung ke `hasil/uji_acuan_papan.csv`.
+/// Baudrate default komunikasi serial replay pada UART0.
+#[cfg(not(feature = "serial-usb-jtag"))]
+const SERIAL_REPLAY_BAUDRATE: u32 = 115_200;
+
+/// Menjalankan evaluasi vektor acuan Chapter 7 di papan tanpa Wi-Fi dan mencetak CSV ke serial.
 pub fn jalankan_uji_vektor_acuan_serial(
     artefak: &ArtefakModel<'_>,
     vektor_uji: &[SampelStatis<'_>],
@@ -93,8 +104,7 @@ pub fn jalankan_uji_vektor_acuan_serial(
     Ok(())
 }
 
-/// Menjalankan benchmark waktu inferensi minimal 1.000 pengulangan pada ESP32-S3 tanpa Wi-Fi
-/// dan mencetak baris CSV untuk `hasil/waktu_inferensi.csv`.
+/// Menjalankan benchmark waktu inferensi Chapter 7 minimal 1.000 pengulangan pada ESP32-S3 tanpa Wi-Fi.
 pub fn jalankan_benchmark_1000x_serial(
     artefak: &ArtefakModel<'_>,
     sampel_acuan: &[f32],
@@ -115,7 +125,6 @@ pub fn jalankan_benchmark_1000x_serial(
         let hasil = jalankan_inferensi(artefak, sampel_acuan, buffer)?;
         let durasi_us = mulai.elapsed().as_micros() as u32;
 
-        // Mencegah kompiler mengeliminasi pemanggilan inferensi pada loop benchmark.
         core::hint::black_box(&hasil);
 
         *slot_durasi = durasi_us;
@@ -146,11 +155,16 @@ pub fn jalankan_benchmark_1000x_serial(
     Ok(())
 }
 
+#[allow(
+    clippy::large_stack_frames,
+    reason = "WorkingBuffer dan MesinReplay dialokasikan statis sekali di frame utama tanpa rekursi."
+)]
 #[main]
 fn main() -> ! {
     // 1. Konfigurasi clock CPU ESP32-S3 ke maksimum (240 MHz).
     let config = esp_hal::Config::default().with_cpu_clock(CpuClock::max());
     let peripherals = esp_hal::init(config);
+    let waktu_boot = Instant::now();
 
     // 2. Kunci pin internal modul ESP32-S3-WROOM-1-N16R8 (GPIO27..GPIO37 dipakai bus SPI Flash & Octal PSRAM).
     let _gpio27 = peripherals.GPIO27;
@@ -165,16 +179,19 @@ fn main() -> ! {
     let _gpio36 = peripherals.GPIO36;
     let _gpio37 = peripherals.GPIO37;
 
-    // 3. Inisialisasi heap internal terbatas di RAM reclaimed bootloader (inferensi inti tetap 0-heap!).
+    // 3. Inisialisasi heap internal terbatas di RAM reclaimed bootloader (inferensi & replay tetap 0-heap!).
     esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: 73744);
 
     println!("==========================================================");
-    println!(" IoT Kelompok 5 - Chapter 7 Firmware Rust no_std ESP32-S3 ");
+    println!(" IoT Kelompok 5 - Firmware Rust no_std ESP32-S3 (CH07+08) ");
     println!(" Target Modul : ESP32-S3-WROOM-1-N16R8 (16MB Flash/8MB PSRAM)");
-    println!(" Clock CPU    : {} MHz", FREKUENSI_CPU_MHZ);
+    println!(
+        " Clock CPU    : {} MHz | Mode: REPLAY ONLY (Tanpa Live Sensor)",
+        FREKUENSI_CPU_MHZ
+    );
     println!("==========================================================");
 
-    // 4. Inisialisasi dan verifikasi Octal SPI PSRAM (tanpa memasukkannya ke global atomic allocator).
+    // 4. Inisialisasi dan verifikasi Octal SPI PSRAM.
     #[cfg(feature = "psram-octal")]
     let (_psram_guard, psram_terpetakan_bytes) = {
         let psram_cfg = PsramConfig {
@@ -223,32 +240,49 @@ fn main() -> ! {
         ACTIVE_MODEL.metadata.siap_inferensi
     );
 
+    // 6. Siapkan saluran serial dua arah untuk protokol biner Replay Dataset D2 (Chapter 8).
+    #[cfg(not(feature = "serial-usb-jtag"))]
+    let mut saluran_serial = {
+        println!(
+            "[CH08][REPLAY] Mengaktifkan UART0 (TX=GPIO43, RX=GPIO44, {} baud) untuk frame biner replay v1...",
+            SERIAL_REPLAY_BAUDRATE
+        );
+        let uart_cfg = UartConfig::default().with_baudrate(SERIAL_REPLAY_BAUDRATE);
+        Uart::new(peripherals.UART0, uart_cfg)
+            .expect("Konfigurasi UART0 valid")
+            .with_tx(peripherals.GPIO43)
+            .with_rx(peripherals.GPIO44)
+    };
+
+    #[cfg(feature = "serial-usb-jtag")]
+    let mut saluran_serial = {
+        println!(
+            "[CH08][REPLAY] Mengaktifkan native USB_SERIAL_JTAG (GPIO19/GPIO20) untuk frame biner replay v1..."
+        );
+        UsbSerialJtag::new(peripherals.USB_DEVICE)
+    };
+
+    // Gunakan nilai mikrodetik saat inisialisasi selesai (dicampur konstanta) sebagai boot_nonce
+    // agar host Python dapat mendeteksi bila perangkat mengalami restart di tengah sesi replay.
+    let boot_nonce: u32 = (waktu_boot.elapsed().as_micros() as u32) ^ 0x4B45_4C35;
+    let mut mesin_replay = MesinReplay::baru(boot_nonce);
     let mut working_buffer = WorkingBuffer::baru();
 
-    if !ACTIVE_MODEL.metadata.siap_inferensi {
-        println!(
-            "[CH07][INFO] Model terlatih dari PIC Putra (CH05) belum diekspor ke firmware/src/model.rs."
-        );
-        println!(
-            "[CH07][INFO] Jalankan `python tools/ekspor_bobot.py` setelah artefak model tersedia."
-        );
-    } else {
-        // Verifikasi bahwa pemanggilan fungsi runner terhubung dengan bersih saat model aktif tersedia.
-        let sampel_nol = [0.0_f32; MAX_FEATURES];
-        let n_fitur = ACTIVE_MODEL.metadata.jumlah_fitur;
-        if n_fitur > 0 && n_fitur <= MAX_FEATURES {
-            match jalankan_inferensi(&ACTIVE_MODEL, &sampel_nol[..n_fitur], &mut working_buffer) {
-                Ok(h) => println!(
-                    "[CH07][SELF-CHECK] Inferensi uji internal siap (pred_label={}, skor_maks={:.6})",
-                    h.id_label, h.skor_maksimum
-                ),
-                Err(e) => println!("[CH07][GALAT] Self-check inferensi gagal: {:?}", e),
-            }
-        }
-    }
+    // Setelah baris penanda ini, firmware TIDAK mencetak log teks sembarangan agar aliran frame
+    // biner [0xA5, 0x5A, ...] dari/ke host Python tetap murni.
+    println!(
+        "[CH08][READY] boot_nonce=0x{:08X} menunggu paket biner replay (MAGIC=0xA55A)...",
+        boot_nonce
+    );
 
     loop {
-        let mulai = Instant::now();
-        while mulai.elapsed() < Duration::from_millis(1_000) {}
+        let sekarang_ms = waktu_boot.elapsed().as_millis();
+        let _ = mesin_replay.langkah_nonblok(
+            &mut saluran_serial,
+            &ACTIVE_MODEL,
+            &mut working_buffer,
+            sekarang_ms,
+            || waktu_boot.elapsed().as_micros(),
+        );
     }
 }

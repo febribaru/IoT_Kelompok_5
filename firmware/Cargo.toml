@@ -15,9 +15,11 @@ name = "esp32s3_firmware"
 path = "src/main.rs"
 
 [features]
-default     = ["psram-octal"]
+default         = ["psram-octal"]
 # Mengaktifkan inisialisasi Octal SPI PSRAM 8 MB pada modul ESP32-S3-WROOM-1-N16R8.
-psram-octal = []
+psram-octal     = []
+# Opsional: gunakan port native USB-Serial-JTAG (GPIO19/GPIO20) alih-alih UART0 (GPIO43/GPIO44) untuk replay Chapter 8.
+serial-usb-jtag = []
 
 [dependencies]
 # Crate murni no_std yang berjalan identik di target Xtensa ESP32-S3 maupun unit test host.

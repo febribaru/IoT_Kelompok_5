@@ -25,4 +25,6 @@ pub mod jaringan;
 pub mod model;
 pub mod ota;
 pub mod preprocessing;
+pub mod replay;
+pub mod serial_input;
 pub mod telemetri;

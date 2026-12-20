@@ -1,0 +1,4 @@
+# Template kosong keluaran Replay Dataset D2 dari perangkat ESP32-S3-WROOM-1-N16R8 (Chapter 8).
+# JANGAN mengisi nilai prediksi atau waktu inferensi palsu/simulasi ke file ini.
+# Kolom mode selalu bernilai 'replay' (mode live ditiadakan karena tidak ada sensor gas fisik/ADC).
+run_id,mode,batch_id,sample_id,actual_label,predicted_label,prediction_score,inference_time_us,status,s0,s1,s2,s3,s4,s5

@@ -25,7 +25,7 @@ import sqlite3
 import sys
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,8 +44,15 @@ LABEL_BY_IDX = {
 }
 
 
+WIB = timezone(timedelta(hours=7))
+
+
+def wib_iso() -> str:
+    return datetime.now(WIB).strftime("%Y-%m-%dT%H:%M:%S+07:00")
+
+
 def utc_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return wib_iso()
 
 
 def read_model_sha256(model_json: Path) -> str:

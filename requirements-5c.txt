@@ -1,0 +1,4 @@
+# Dependensi Python minimal untuk komponen 5C (MQTT, Cloud, OTA Server)
+# Layanan inti ingestion/database/dashboard/ota_server memakai pustaka standar Python.
+# paho-mqtt diperlukan saat terhubung ke broker MQTT nyata.
+paho-mqtt>=2.1.0,<3.0.0

@@ -1,34 +1,34 @@
 # Chapter 11 — Ingestion, Database, dan Dashboard Cloud
 
 **PIC:** Boy (5C)  
-**Status:** Belum dimulai  
+**Status:** Proses (komponen ingestion, skema DB + migrasi, dan dashboard D1–D6 siap dan lulus uji unit host — menunggu integrasi broker MQTT & data replay nyata)  
 **Dokumentasi chapter:** `docs/chapters/CH11_Platform_Cloud/`
 
 ## Tujuan
-Menerima telemetri MQTT, memvalidasi dan menyimpan data, serta menyajikan status perangkat dan hasil inferensi.
+Menerima telemetri MQTT, memvalidasi dan menyimpan data dengan deduplikasi tingkat basis data, serta menyajikan status perangkat, kesehatan penerimaan, alarm, dan progres OTA pada dashboard.
 
 ## Checklist pekerjaan
-- [ ] Bangun alur broker ke layanan ingestion.
-- [ ] Validasi skema dan versi payload.
-- [ ] Simpan data dengan mekanisme deduplikasi yang jelas.
-- [ ] Tampilkan tren inferensi, status perangkat, dan status OTA.
-- [ ] Dokumentasikan retensi, akses, dan pencadangan data.
+- [x] Bangun layanan ingestion dari broker MQTT ke basis data (`cloud/ingestion/ingestion_service.py`).
+- [x] Implementasikan validasi deklaratif `V1–V8` memakai `mqtt/schemas/muatan_v1.0.json` dan tabel `surat_mati`.
+- [x] Terapkan skema DB (`skema.sql`), migrasi, indeks, kolom `schema_version`/`mode`/`synthetic`/`di_luar_rentang`, dan `UNIQUE(device_id, msg_id)`.
+- [x] Bangun dashboard pemantauan `D1–D6` (`cloud/dashboard/`).
+- [x] Dokumentasikan retensi, akses, dan prosedur pencadangan database.
+- [ ] Jalankan uji integrasi nyata `I2` (replay ≥30 menit) & `T-MQTT-04` (putus jaringan di broker nyata).
+- [ ] Ambil tangkapan layar dashboard operasional untuk lampiran bukti UI (setelah terisi data nyata `I2`–`I4`).
 
 ## Keluaran yang diharapkan
-- [ ] Layanan ingestion
-- [ ] Skema database
-- [ ] Dashboard dan bukti uji
-
-## Lokasi pekerjaan
-Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
+- [x] Layanan ingestion (`cloud/ingestion/`)
+- [x] Skema database, migrasi, & contoh kueri agregasi (`cloud/database/`)
+- [x] Dashboard D1–D6 (`cloud/dashboard/`)
+- [x] Uji unit host (`tests/cloud/test_boy_5c.py`)
+- [ ] Bukti uji integrasi nyata pada broker & perangkat (`BELUM_DIUJI`)
 
 ## Lokasi file
 - [cloud/ingestion/](../../../cloud/ingestion/)
 - [cloud/database/](../../../cloud/database/)
 - [cloud/dashboard/](../../../cloud/dashboard/)
+- [tests/cloud/test_boy_5c.py](../../../tests/cloud/test_boy_5c.py)
 - [progres.md](./progres.md)
 
-*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
-
 ## Catatan, keputusan, dan kendala
-Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.
+Lihat [`progres.md`](./progres.md).

@@ -1,0 +1,56 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar h1 { margin: 0; font-size: 1.15rem; }
+.subtitle { margin: 4px 0 0; font-size: 0.82rem; color: #94a3b8; }
+.controls { display: flex; align-items: center; gap: 8px; }
+select, button {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px 24px;
+}
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.card.wide { grid-column: 1 / -1; }
+.card h2 { margin: 0 0 12px; font-size: 1rem; color: #f8fafc; }
+.card h3 { margin: 14px 0 8px; font-size: 0.88rem; color: #cbd5e1; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.kpi { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; }
+.kpi-label { display: block; font-size: 0.75rem; color: #94a3b8; }
+.kpi strong { font-size: 1.25rem; color: #38bdf8; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #334155; }
+th { color: #94a3b8; font-weight: 600; }
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+.badge.daring, .badge.info { background: #064e3b; color: #6ee7b7; }
+.badge.luring_terberitahu, .badge.peringatan { background: #78350f; color: #fcd34d; }
+.badge.luring_hilang_kontak, .badge.kritis { background: #7f1d1d; color: #fca5a5; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }

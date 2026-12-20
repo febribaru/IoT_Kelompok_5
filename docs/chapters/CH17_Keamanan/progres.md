@@ -1,19 +1,21 @@
 # Progres Chapter 17 — Keamanan Sistem
 
-**PIC:** Boy
+**PIC:** Boy (5C)
 
 | Tanggal | Aktivitas | Hasil/bukti (tautan) | Status | Catatan/tindak lanjut |
 |---|---|---|---|---|
-| YYYY-MM-DD | Isi aktivitas | `tautan-file` | Belum/Proses/Selesai | Isi catatan |
+| 2026-12-20 | Menyusun threat/risk checklist, peta integritas SHA-256, dan daftar periksa Tabel F.2 | [`threat_risk_checklist.md`](./threat_risk_checklist.md) | Selesai (draf hidup) | Diperbarui sampai audit M8 |
+| 2026-12-20 | Menyiapkan `.env.example`, memperketat `.gitignore`, dan menulis ACL minimum privilege | [`mqtt/broker/acl.conf`](../../../mqtt/broker/acl.conf) | Selesai (konfig) | Uji penolakan publish perangkat pada broker nyata menyusul |
+| 2026-12-20 | Menambahkan uji unit sanitasi LaTeX/shell (`T-SEC-01`, `T-SEC-02`) dan pemindai secret dasar (`T-SEC-04`) | [`tests/cloud/test_boy_5c.py`](../../../tests/cloud/test_boy_5c.py) | Selesai (host) | Tidak menggantikan uji `T-SEC-03` pada rantai LaTeX CH12 |
+| — | Verifikasi TLS broker laboratorium & audit screenshot/riwayat commit M8 | — | Belum | Menunggu ketersediaan broker lab & laporan akhir |
 
 ## Dependensi
-- Chapter yang dibutuhkan:
-- PIC yang perlu dihubungi:
+- Chapter yang dibutuhkan: CH09 (ACL & broker), CH10 (keamanan OTA & `-failtest`), CH11 (sanitasi input), CH12 (`-no-shell-escape` PDF).
+- PIC yang perlu dihubungi: Febri (5A), Mel (5C).
 
 ## Kendala dan keputusan
-- Kendala:
-- Keputusan:
-- Persetujuan yang diperlukan:
+- Konfigurasi TLS belum diaktifkan secara default karena alamat dan sertifikat broker laboratorium belum ditetapkan `[PERLU VERIFIKASI]`.
+- Sesuai Bab 17.2, keamanan sistem ini tidak diklaim siap produksi.
 
 ## Riwayat perubahan
-- YYYY-MM-DD — Isi ringkasan perubahan.
+- 2026-12-20 — Membuat dokumen threat/risk checklist, `.env.example`, pembaruan `.gitignore`, dan pengujian keamanan host dasar.

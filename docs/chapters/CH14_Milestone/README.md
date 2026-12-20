@@ -1,31 +1,27 @@
 # Chapter 14 — Milestone dan Jadwal Proyek
 
 **PIC:** Boy (5C)  
-**Status:** Belum dimulai  
+**Status:** Proses (timeline M1–M8, matriks dependensi, dan daftar risiko siap — menunggu pengisian tenggat resmi dosen & pembekuan M2)  
 **Dokumentasi chapter:** `docs/chapters/CH14_Milestone/`
 
 ## Tujuan
-Menjaga jadwal, dependensi, milestone, dan kesiapan integrasi lintas-PIC.
+Menjaga jadwal, dependensi lintas-PIC, kesiapan delapan milestone (`M1–M8`), serta pencatatan risiko dan progres secara jujur.
 
 ## Checklist pekerjaan
-- [ ] Susun milestone dan kriteria selesai yang terukur.
-- [ ] Petakan dependensi antarchapter.
-- [ ] Perbarui progres dan risiko secara berkala.
-- [ ] Catat perubahan jadwal dan alasan.
+- [x] Susun tabel milestone M1–M8 beserta status aktual repositori ([`timeline_m1_m8.md`](./timeline_m1_m8.md)).
+- [x] Petakan dependensi lintas-chapter dan lintas-PIC ([`matriks_dependensi.md`](./matriks_dependensi.md)).
+- [x] Dokumentasikan risiko aktif dan rencana mitigasinya ([`daftar_risiko.md`](./daftar_risiko.md)).
+- [ ] Lengkapi tanggal tenggat resmi `[ISI]` setelah diumumkan dosen.
+- [ ] Perbarui progres setelah M2 dibekukan dan setiap sesi integrasi `I1–I6` selesai.
 
 ## Keluaran yang diharapkan
-- [ ] Timeline/milestone
-- [ ] Matriks dependensi
-- [ ] Laporan progres dan risiko
-
-## Lokasi pekerjaan
-Lihat folder source/hasil pada bagian **Lokasi file** di bawah. Simpan penjelasan dan progres chapter di folder ini; jangan menggandakan source code yang sama ke folder dokumentasi.
+- [x] Timeline/milestone (`timeline_m1_m8.md`)
+- [x] Matriks dependensi (`matriks_dependensi.md`)
+- [x] Daftar risiko & laporan progres (`daftar_risiko.md`, `progres.md`)
 
 ## Lokasi file
+- [timeline_m1_m8.md](./timeline_m1_m8.md)
+- [matriks_dependensi.md](./matriks_dependensi.md)
+- [daftar_risiko.md](./daftar_risiko.md)
 - [docs/pembagian_pic.md](../../pembagian_pic.md)
 - [progres.md](./progres.md)
-
-*(Perbarui daftar di atas jika ada file source code, konfigurasi, atau bukti uji baru yang ditambahkan.)*
-
-## Catatan, keputusan, dan kendala
-Tuliskan keputusan teknis, dependensi dengan chapter lain, kendala, dan hal yang perlu disetujui dosen di `progres.md`.

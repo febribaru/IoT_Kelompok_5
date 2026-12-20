@@ -1,0 +1,18 @@
+{
+  "_catatan": "(ilustratif/sintetis) Contoh payload telemetry/health.",
+  "schema_version": "1.0",
+  "device_id": "esp32s3-kel5-01",
+  "msg_id": "esp32s3-kel5-01-health-000000001",
+  "ts": "2026-12-20T10:01:00Z",
+  "ts_sync": true,
+  "uptime_ms": 60000,
+  "fw_version": "0.1.0",
+  "mode": "replay",
+  "synthetic": true,
+  "heap_bebas_byte": 0,
+  "rssi_dbm": 0,
+  "reconnect_count": 0,
+  "publish_gagal_count": 0,
+  "reset_reason": "power_on",
+  "slot_aktif": "A"
+}

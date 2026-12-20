@@ -1,0 +1,3 @@
+-- Migrasi 001: Inisialisasi tabel utama perangkat, telemetri, kejadian, surat mati, dan OTA.
+-- Mengacu pada cloud/database/skema.sql versi awal (M1-M4).
+-- Untuk database baru, cukup jalankan skema.sql secara utuh (idempoten dengan IF NOT EXISTS).

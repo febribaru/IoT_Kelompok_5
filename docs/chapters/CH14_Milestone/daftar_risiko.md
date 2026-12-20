@@ -1,0 +1,13 @@
+# Daftar Risiko dan Rencana Mitigasi — Kelompok 5
+
+**PIC:** Boy (5C)
+
+| ID | Risiko | Dampak | Status | Mitigasi |
+|---|---|---|---|---|
+| **R1** | Perbedaan skema JSON antara `firmware/src/telemetri.rs` dan Lampiran A (`CH09`) | Penolakan 100% pesan pada `I1`/`I2` (masuk `surat_mati`) | **Aktif** | Selaraskan format sebelum pembekuan M2; uji 1 muatan contoh bersama saat `I1`. |
+| **R2** | Perbedaan tipe `schema_version` & `ts` antara draf `contoh_manifes_lampiran_b.json` dan `ota_server.py` | Manifes OTA ditolak klien ESP32-S3 | **Aktif** | Tetapkan satu tipe baku (`"1.0"` string & ISO 8601 UTC atau disepakati lain) pada M2. |
+| **R3** | Penyesuaian Bab 8 mode `live` dan `SELF_TEST` OTA tanpa ADC fisik | Nilai/klaim tidak diterima jika tanpa persetujuan dosen | **Perlu konfirmasi dosen** | Ajukan konfirmasi tertulis ke dosen; jangan mengklaim pengujian sensor/ADC fisik sudah dilakukan. |
+| **R4** | Data sintetis/tiruan tercampur ke statistik laporan akhir | Pelanggaran integritas data (pengurangan nilai langsung) | Terkendali secara desain | Semua contoh bertanda `"synthetic": true`; kolom tersimpan di DB & indeks; kueri SQL wajib `WHERE synthetic = 0`. |
+| **R5** | Kredensial/token/file `.env` atau `.db` ter-commit ke Git | Kebocoran keamanan & pengurangan nilai langsung | Terkendali secara desain | `.gitignore` diperbarui, `.env.example` kosong, pemindai secret di `tests/cloud/test_boy_5c.py`. |
+| **R6** | Papan ESP32-S3 gagal boot saat uji `T-OTA-05` (`-failtest`) | Papan tidak bisa merespons OTA jarak jauh | Terkendali (prosedur) | Larangan unggah `-failtest` di `ota_server.py`; pastikan kabel USB flash siap sebelum uji. |
+| **R7** | Keterlambatan pembekuan kontrak M2 | Menghambat integrasi paralel `CH08`, `CH10`, `CH11`, `CH12` | **Aktif** | Segera jadwalkan rapat sinkronisasi M2 dengan Putra, Febri, dan Mel untuk mengisi nilai `[ISI]`. |

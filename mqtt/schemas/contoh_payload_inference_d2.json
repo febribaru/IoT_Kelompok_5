@@ -1,0 +1,22 @@
+{
+  "_catatan": "(ilustratif/sintetis) Contoh payload telemetry/inference untuk Dataset D2 mode replay. Bukan hasil inferensi perangkat fisik.",
+  "schema_version": "1.0",
+  "device_id": "esp32s3-kel5-01",
+  "msg_id": "esp32s3-kel5-01-000000001",
+  "ts": "2026-12-20T10:00:00Z",
+  "ts_sync": true,
+  "uptime_ms": 12500,
+  "fw_version": "0.1.0",
+  "mode": "replay",
+  "synthetic": true,
+  "model_id": "P2-D2-v1",
+  "model_sha256": "<isi_sha256_berkas_bobot_dari_putra>",
+  "tugas": "klasifikasi",
+  "label": "etanol",
+  "label_idx": 0,
+  "skor": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+  "nilai": null,
+  "nilai_satuan": null,
+  "latensi_inferensi_us": 0,
+  "sumber_cuplikan": "D2:batch08:baris00000"
+}

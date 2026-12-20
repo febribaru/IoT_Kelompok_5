@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Pemantauan IoT5 — Kelompok 5 (5C)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Platform Pemantauan IoT Kelompok 5 (Kelas 5C)</h1>
+      <p class="subtitle">Alat operasional D1–D6 (mode utama: Dataset D2 replay). Angka laporan resmi dibangkitkan dari kueri SQL tercatat (Chapter 12).</p>
+    </div>
+    <div class="controls">
+      <label for="windowSelect">Rentang D3:</label>
+      <select id="windowSelect">
+        <option value="15m">15 Menit</option>
+        <option value="1j">1 Jam</option>
+        <option value="24j" selected>24 Jam</option>
+        <option value="all">Semua</option>
+      </select>
+      <button id="refreshBtn">Muat Ulang</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card wide">
+      <h2>D1 &amp; D2 — Perangkat Terdaftar, 3 Keadaan, &amp; Versi Firmware (dari Telemetri)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Device ID</th>
+            <th>Keadaan (D1)</th>
+            <th>Alasan</th>
+            <th>FW dari Telemetri (D2)</th>
+            <th>Slot</th>
+            <th>Mode</th>
+            <th>Terakhir Terlihat</th>
+          </tr>
+        </thead>
+        <tbody id="devicesBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>D5 — Kesehatan Penerimaan &amp; Surat Mati</h2>
+      <div class="kpi-row">
+        <div class="kpi"><span class="kpi-label">Diterima</span><strong id="kpiDiterima">0</strong></div>
+        <div class="kpi"><span class="kpi-label">Ditolak</span><strong id="kpiDitolak">0</strong></div>
+        <div class="kpi"><span class="kpi-label">Duplikat Dibuang</span><strong id="kpiDuplikat">0</strong></div>
+        <div class="kpi"><span class="kpi-label">Laju Tolak</span><strong id="kpiLaju">0%</strong></div>
+      </div>
+      <h3>Surat Mati Terbaru</h3>
+      <table>
+        <thead><tr><th>Waktu</th><th>Topik</th><th>Alasan</th><th>Byte</th></tr></thead>
+        <tbody id="deadLetterBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>D6 — Daftar Alarm Aktif &amp; Riwayat</h2>
+      <table>
+        <thead><tr><th>Waktu</th><th>Perangkat</th><th>Tingkat</th><th>Jenis</th><th>Pesan (Tersanitasi)</th></tr></thead>
+        <tbody id="alarmsBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card wide">
+      <h2>D4 — Kemajuan Kampanye OTA per Perangkat &amp; Deteksi Mandek</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kampanye</th>
+            <th>Perangkat</th>
+            <th>Keadaan</th>
+            <th>Potongan</th>
+            <th>Lama di Keadaan</th>
+            <th>FW Berjalan → Sasaran</th>
+            <th>Mandek (&gt;15m)</th>
+          </tr>
+        </thead>
+        <tbody id="otaBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card wide">
+      <h2>D3 — Deret Waktu Hasil Inferensi Terakhir</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu Efektif</th>
+            <th>Perangkat</th>
+            <th>Mode</th>
+            <th>Sintetis</th>
+            <th>Tugas</th>
+            <th>Label / Nilai</th>
+            <th>Latensi Inf (us)</th>
+            <th>Latensi Ujung (ms)</th>
+          </tr>
+        </thead>
+        <tbody id="tsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "_catatan": "(ilustratif/sintetis) Contoh payload event/alarm. Daftar nilai resmi `jenis` wajib dibekukan pada M2.",
+  "schema_version": "1.0",
+  "device_id": "esp32s3-kel5-01",
+  "msg_id": "esp32s3-kel5-01-alarm-000000001",
+  "ts": "2026-12-20T10:05:00Z",
+  "ts_sync": true,
+  "uptime_ms": 300000,
+  "fw_version": "0.1.0",
+  "mode": "replay",
+  "synthetic": true,
+  "jenis": "memori_rendah",
+  "tingkat": "peringatan",
+  "nilai_pemicu": 0.0,
+  "ambang": 0.0,
+  "pesan": "Contoh pesan alarm ilustratif"
+}

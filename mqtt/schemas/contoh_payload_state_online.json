@@ -1,0 +1,45 @@
+{
+  "_catatan": "(ilustratif/sintetis) Contoh payload state/online (retained + LWT) untuk membedakan 3 keadaan perangkat.",
+  "daring_boot": {
+    "schema_version": "1.0",
+    "device_id": "esp32s3-kel5-01",
+    "msg_id": "esp32s3-kel5-01-state-000000001",
+    "ts": "2026-12-20T10:00:00Z",
+    "ts_sync": true,
+    "uptime_ms": 1200,
+    "fw_version": "0.1.0",
+    "mode": "replay",
+    "synthetic": true,
+    "status": "online",
+    "alasan": "boot",
+    "slot_aktif": "A"
+  },
+  "luring_terkendali_shutdown": {
+    "schema_version": "1.0",
+    "device_id": "esp32s3-kel5-01",
+    "msg_id": "esp32s3-kel5-01-state-000000002",
+    "ts": "2026-12-20T10:30:00Z",
+    "ts_sync": true,
+    "uptime_ms": 1801200,
+    "fw_version": "0.1.0",
+    "mode": "replay",
+    "synthetic": true,
+    "status": "offline",
+    "alasan": "shutdown",
+    "slot_aktif": "A"
+  },
+  "luring_hilang_kontak_will": {
+    "schema_version": "1.0",
+    "device_id": "esp32s3-kel5-01",
+    "msg_id": "esp32s3-kel5-01-state-will",
+    "ts": "2026-12-20T10:00:00Z",
+    "ts_sync": false,
+    "uptime_ms": 0,
+    "fw_version": "0.1.0",
+    "mode": "replay",
+    "synthetic": true,
+    "status": "offline",
+    "alasan": "will",
+    "slot_aktif": "A"
+  }
+}

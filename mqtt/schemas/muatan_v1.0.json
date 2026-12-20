@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kontrak Muatan MQTT IoT5 Kelompok 5 v1.0 (Draf D2-Only)",
+  "schema_version_allowed": ["1.0"],
+  "max_payload_bytes": 4096,
+  "allowed_device_id_regex": "^[a-z0-9-]+$",
+  "required_common": {
+    "schema_version": "string",
+    "device_id": "string",
+    "msg_id": "string",
+    "ts": "string",
+    "ts_sync": "boolean",
+    "uptime_ms": "integer",
+    "fw_version": "string",
+    "mode": "string",
+    "synthetic": "boolean"
+  },
+  "enums": {
+    "mode": ["replay", "live"],
+    "tugas": ["klasifikasi", "regresi"],
+    "tingkat": ["info", "peringatan", "kritis"],
+    "status": ["online", "offline"],
+    "ota_state": [
+      "IDLE",
+      "OFFERED",
+      "DOWNLOADING",
+      "VERIFYING",
+      "READY_TO_BOOT",
+      "REBOOTING",
+      "SELF_TEST",
+      "CONFIRMED",
+      "FAILED",
+      "ROLLED_BACK"
+    ]
+  },
+  "numeric_ranges": {
+    "uptime_ms": [0, 315360000000],
+    "latensi_inferensi_us": [0, 60000000],
+    "suhu_c": [-40.0, 125.0],
+    "kelembapan_rh": [0.0, 100.0],
+    "rssi_dbm": [-120, 0],
+    "heap_bebas_byte": [0, 16777216]
+  },
+  "topics": {
+    "telemetry/inference": {
+      "required": {
+        "model_id": "string",
+        "model_sha256": "string",
+        "tugas": "string",
+        "latensi_inferensi_us": "integer"
+      }
+    },
+    "telemetry/raw": {
+      "note": "Opsional / tidak aktif pada konfigurasi D2-only tanpa sensor gas fisik dan ADS1115.",
+      "required": {
+        "kanal": "array",
+        "nilai_adc": "array",
+        "nilai_satuan": "string"
+      }
+    },
+    "telemetry/health": {
+      "required": {
+        "heap_bebas_byte": "integer",
+        "rssi_dbm": "integer",
+        "reconnect_count": "integer",
+        "publish_gagal_count": "integer",
+        "reset_reason": "string",
+        "slot_aktif": "string"
+      }
+    },
+    "event/alarm": {
+      "required": {
+        "jenis": "string",
+        "tingkat": "string",
+        "nilai_pemicu": "number",
+        "ambang": "number",
+        "pesan": "string"
+      }
+    },
+    "state/online": {
+      "required": {
+        "status": "string",
+        "alasan": "string",
+        "slot_aktif": "string"
+      }
+    },
+    "ota/status": {
+      "required": {
+        "campaign_id": "string",
+        "state": "string",
+        "fw_version_berjalan": "string",
+        "slot_aktif": "string"
+      }
+    },
+    "ota/ack": {
+      "required": {
+        "campaign_id": "string",
+        "seq": "integer",
+        "diterima": "boolean",
+        "chunk_hash_cocok": "boolean"
+      }
+    }
+  }
+}

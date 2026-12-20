@@ -28,3 +28,11 @@ Thumbs.db
 *.tmp
 *.log
 *.bak
+
+# Local databases & MQTT broker runtime/credentials
+*.db
+*.db-wal
+*.db-shm
+mqtt/broker/passwd
+mqtt/broker/data/
+

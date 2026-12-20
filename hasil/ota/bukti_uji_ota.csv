@@ -1,0 +1,3 @@
+# Template pencatatan bukti uji perangkat keras wajib T-OTA-01 s.d. T-OTA-07 (Chapter 10).
+# JANGAN mengisi hasil simulasi host ke file ini. Isi hanya dari pengujian nyata pada ESP32-S3-WROOM-1-N16R8.
+kode_skenario,campaign_id,fw_awal,fw_sasaran,slot_awal,slot_akhir,state_akhir,alasan,warna_led_awal,warna_led_akhir,hasil_papan,catatan_bukti

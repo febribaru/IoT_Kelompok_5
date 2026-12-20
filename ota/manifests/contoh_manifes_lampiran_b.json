@@ -1,0 +1,18 @@
+{
+  "_catatan": "Contoh struktur kontrak Manifes OTA sesuai Lampiran B panduan dosen (TANPA kredensial/secret dan BUKAN bukti kampanye produksi).",
+  "schema_version": 1,
+  "campaign_id": "camp-contoh-2026-001",
+  "device_id": "esp32s3-kel5-01",
+  "ts": 0,
+  "fw_version": "0.1.1",
+  "fw_version_code": 101,
+  "fw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "fw_size_byte": 105824,
+  "chunk_size_byte": 1024,
+  "chunk_count": 104,
+  "chunk_encoding": "base64",
+  "min_fw_version_code": 100,
+  "allow_downgrade": false,
+  "timeout_unduh_s": 120,
+  "timeout_self_test_s": 30
+}

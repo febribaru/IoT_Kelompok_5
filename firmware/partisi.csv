@@ -1,10 +1,18 @@
-# Tabel Partisi ESP32-S3-WROOM-1-N16R8 (16 MB Quad SPI Flash = 0x1000000 byte)
-# Dirancang untuk Chapter 7 (firmware utama), Chapter 8 (data replay D2), dan Chapter 10 (dual-slot OTA rollback).
-# Seluruh partisi bertipe `app` diselaraskan pada batas 64 KB (0x10000) sesuai syarat MMU ESP32-S3.
+# Tabel Partisi ESP32-S3-WROOM-1-N16R8 (16 MB Quad SPI Flash = 0x1000000 byte, sektor erase = 4 KB / 0x1000)
+# - 0x000000..0x008000 (32 KB) : 2nd-Stage Bootloader ESP32-S3
+# - 0x008000..0x009000 ( 4 KB) : Tabel Partisi
+# - 0x009000..0x00F000 (24 KB) : nvs (konfigurasi non-volatil)
+# - 0x00F000..0x011000 ( 8 KB) : otadata (2 sektor ping-pong OtaSelectEntry + CRC32 untuk esp-bootloader-esp-idf)
+# - 0x011000..0x012000 ( 4 KB) : phy_init (kalibrasi radio)
+# - 0x012000..0x014000 ( 8 KB) : ota_meta (jurnal persisten campaign_id & alasan rollback lintas-reboot)
+# - 0x020000..0x320000 ( 3 MB) : ota_0 / Slot A (selaras halaman MMU 64 KB / 0x10000)
+# - 0x320000..0x620000 ( 3 MB) : ota_1 / Slot B (selaras halaman MMU 64 KB / 0x10000)
+# - 0x620000..0xF20000 ( 9 MB) : replay_d2 (penyimpanan rekaman Dataset D2 Chapter 8)
 # Name,     Type, SubType, Offset,   Size,     Flags
 nvs,        data, nvs,     0x9000,   0x6000,
 otadata,    data, ota,     0xf000,   0x2000,
 phy_init,   data, phy,     0x11000,  0x1000,
+ota_meta,   data, nvs,     0x12000,  0x2000,
 ota_0,      app,  ota_0,   0x20000,  0x300000,
 ota_1,      app,  ota_1,   0x320000, 0x300000,
 replay_d2,  data, spiffs,  0x620000, 0x900000,

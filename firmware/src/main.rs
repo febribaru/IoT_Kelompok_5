@@ -5,19 +5,17 @@
     reason = "mem::forget tidak aman digunakan pada tipe esp_hal yang memegang buffer DMA/periferal."
 )]
 
-//! Binary utama firmware bare-metal `no_std` untuk **ESP32-S3-WROOM-1-N16R8** (Chapter 7 & Chapter 8).
+//! Binary utama firmware bare-metal `no_std` untuk **ESP32-S3-WROOM-1-N16R8** (Chapter 7, 8, & 10).
 //!
 //! Fungsi binary ini:
 //! 1. Menginisialisasi clock CPU ESP32-S3 ke frekuensi maksimum (240 MHz).
-//! 2. Mengamankan pin internal modul N16R8 (`GPIO27`..`GPIO37`) yang terhubung ke
-//!    16 MB Quad SPI Flash dan 8 MB Octal SPI PSRAM.
-//! 3. Menginisialisasi Octal SPI PSRAM (bila fitur `psram-octal` aktif) dan melaporkan
-//!    alamat serta ukuran memori eksternal yang benar-benar terpetakan oleh MMU.
-//! 4. Melaporkan anggaran memori statis (`WorkingBuffer`) dan status artefak `model::ACTIVE_MODEL`.
-//! 5. Menjalankan **Mesin Replay Serial Chapter 8** secara non-blocking melalui `UART0`
-//!    (`GPIO43` TX / `GPIO44` RX @ 115.200 baud secara default) atau `USB_SERIAL_JTAG`
-//!    (bila fitur `serial-usb-jtag` diaktifkan), menggunakan implementasi preprocessing dan
-//!    inferensi Chapter 7 secara langsung tanpa Wi-Fi dan tanpa mode live sensor.
+//! 2. Mengamankan pin internal modul N16R8 (`GPIO27`..`GPIO37`) untuk 16 MB Flash & 8 MB Octal PSRAM.
+//! 3. Menginisialisasi Octal SPI PSRAM (bila fitur `psram-octal` aktif).
+//! 4. Membaca tabel partisi Flash 16 MB dan slot aktif (`ota_0`/`ota_1`) melalui `PenyimpananFlashEsp32S3`
+//!    (`esp-storage` + `esp-bootloader-esp-idf`), menginisialisasi `KlienOta` 10-state (Chapter 10),
+//!    serta mengaktifkan mesin keadaan non-blocking **Indikator Warna LED RGB Berbasis Versi**
+//!    (dengan status pin `PERLU_VERIFIKASI_CARRIER_BOARD` agar tidak menyentuh GPIO tak terverifikasi).
+//! 5. Menjalankan **Mesin Replay Serial Chapter 8** secara non-blocking menggunakan inti inferensi Chapter 7.
 
 use esp_backtrace as _;
 use esp_hal::clock::CpuClock;
@@ -42,15 +40,27 @@ use iot_kelompok5_firmware::inferensi::{
     ArtefakModel, InferensiError, WorkingBuffer, jalankan_inferensi,
 };
 use iot_kelompok5_firmware::jaringan::{PengirimTelemetri, TransportOfflineTanpaWifi};
+use iot_kelompok5_firmware::led_indicator::{
+    DriverLedBelumTerverifikasi, DriverLedRgb, cari_warna_versi,
+};
 use iot_kelompok5_firmware::model::ACTIVE_MODEL;
-use iot_kelompok5_firmware::ota::{ManajerOta, SlotPartisiOta, StubOtaChapter7};
+use iot_kelompok5_firmware::ota::{
+    CATATAN_DEVIASI_SELF_TEST_SENSOR, KlienOta, PenyimpananFlashEsp32S3, PenyimpananFlashOta,
+    SlotPartisiOta,
+};
 use iot_kelompok5_firmware::preprocessing::MAX_FEATURES;
 use iot_kelompok5_firmware::replay::MesinReplay;
+use iot_kelompok5_firmware::versi_led::{
+    FW_VERSION_AKTIF_DEFAULT, FW_VERSION_CODE_AKTIF_DEFAULT, TABEL_VERSI_LED,
+};
 
 extern crate alloc;
 
-// App descriptor wajib untuk kompatibilitas bootloader ESP-IDF & tabel partisi OTA.
+// App descriptor wajib untuk kompatibilitas bootloader ESP-IDF & tabel partisi dual-slot OTA.
 esp_bootloader_esp_idf::esp_app_desc!();
+
+/// Identitas perangkat default untuk pencocokan `device_id` pada Manifes OTA Lampiran B.
+const DEVICE_ID_DEFAULT: &str = "esp32s3-kel5-01";
 
 /// Frekuensi clock CPU target saat inferensi pada ESP32-S3 (240 MHz).
 const FREKUENSI_CPU_MHZ: u16 = 240;
@@ -157,7 +167,7 @@ pub fn jalankan_benchmark_1000x_serial(
 
 #[allow(
     clippy::large_stack_frames,
-    reason = "WorkingBuffer dan MesinReplay dialokasikan statis sekali di frame utama tanpa rekursi."
+    reason = "WorkingBuffer, MesinReplay, dan KlienOta dialokasikan statis sekali di frame utama tanpa rekursi."
 )]
 #[main]
 fn main() -> ! {
@@ -179,17 +189,17 @@ fn main() -> ! {
     let _gpio36 = peripherals.GPIO36;
     let _gpio37 = peripherals.GPIO37;
 
-    // 3. Inisialisasi heap internal terbatas di RAM reclaimed bootloader (inferensi & replay tetap 0-heap!).
+    // 3. Inisialisasi heap internal terbatas di RAM reclaimed bootloader.
     esp_alloc::heap_allocator!(#[esp_hal::ram(reclaimed)] size: 73744);
 
-    println!("==========================================================");
-    println!(" IoT Kelompok 5 - Firmware Rust no_std ESP32-S3 (CH07+08) ");
-    println!(" Target Modul : ESP32-S3-WROOM-1-N16R8 (16MB Flash/8MB PSRAM)");
+    println!("================================================================");
+    println!(" IoT Kelompok 5 - Firmware Rust no_std ESP32-S3 (CH07+08+10)    ");
+    println!(" Target Modul : ESP32-S3-WROOM-1-N16R8 (16MB Flash / 8MB PSRAM) ");
     println!(
-        " Clock CPU    : {} MHz | Mode: REPLAY ONLY (Tanpa Live Sensor)",
+        " Clock CPU    : {} MHz | Mode Input: REPLAY D2 ONLY",
         FREKUENSI_CPU_MHZ
     );
-    println!("==========================================================");
+    println!("================================================================");
 
     // 4. Inisialisasi dan verifikasi Octal SPI PSRAM.
     #[cfg(feature = "psram-octal")]
@@ -215,9 +225,27 @@ fn main() -> ! {
     #[cfg(not(feature = "psram-octal"))]
     let psram_terpetakan_bytes: usize = 0;
 
-    // 5. Laporkan anggaran memori statis dan batas modul jaringan/OTA.
+    // 5. Deteksi slot partisi Flash A/B yang sedang berjalan & inisialisasi Klien OTA + LED Versi (Chapter 10).
+    let penyimpanan_flash_ota = PenyimpananFlashEsp32S3::baru(peripherals.FLASH);
+    let slot_berjalan = match &penyimpanan_flash_ota {
+        Ok(f) => f.slot_aktif_berjalan(),
+        Err(_) => SlotPartisiOta::Ota0,
+    };
+
+    let mut klien_ota = KlienOta::baru(
+        DEVICE_ID_DEFAULT,
+        FW_VERSION_AKTIF_DEFAULT,
+        FW_VERSION_CODE_AKTIF_DEFAULT,
+        slot_berjalan,
+        &TABEL_VERSI_LED,
+    );
+    let mut driver_led = DriverLedBelumTerverifikasi::baru();
+    let warna_awal = klien_ota.pengendali_led().perbarui(0, &mut driver_led);
+    let info_warna = cari_warna_versi(&TABEL_VERSI_LED, FW_VERSION_CODE_AKTIF_DEFAULT)
+        .map(|e| e.nama_warna)
+        .unwrap_or("TidakTerdaftar");
+
     let jaringan_offline = TransportOfflineTanpaWifi::baru();
-    let ota_stub = StubOtaChapter7::baru(SlotPartisiOta::Ota0);
 
     println!(
         "[CH07][MEMORI] WorkingBuffer inferensi: {} byte (batas SRAM: {} byte, PSRAM aktif: {} byte)",
@@ -226,18 +254,31 @@ fn main() -> ! {
         psram_terpetakan_bytes
     );
     println!(
-        "[CH07][STATUS] Jaringan={:?}, SlotOTA={:?}, SelfTestOTA={:?}",
-        jaringan_offline.status(),
-        ota_stub.slot_aktif(),
-        ota_stub.status_self_test()
+        "[CH10][OTA] Device={}, FW={} (code={}), State={}, SlotAktif={}, SlotSasaran={}",
+        DEVICE_ID_DEFAULT,
+        klien_ota.fw_version_berjalan(),
+        klien_ota.fw_version_code_berjalan(),
+        klien_ota.state().sebagai_str(),
+        klien_ota.slot_aktif().sebagai_str(),
+        klien_ota.slot_sasaran().sebagai_str()
     );
     println!(
-        "[CH07][MODEL] Nama={}, Versi={}, Arsitektur={}, SHA256={}, Siap={}",
+        "[CH10][LED] WarnaVersi={} RGB=({},{},{}) | PinStatus={:?} | SelfTestDeviasi={}",
+        info_warna,
+        warna_awal.r,
+        warna_awal.g,
+        warna_awal.b,
+        driver_led.status_pin(),
+        CATATAN_DEVIASI_SELF_TEST_SENSOR
+    );
+    println!(
+        "[CH07][MODEL] Nama={}, Versi={}, Arsitektur={}, SHA256={}, Siap={}, Jaringan={:?}",
         ACTIVE_MODEL.metadata.nama_model,
         ACTIVE_MODEL.metadata.versi_model,
         ACTIVE_MODEL.metadata.arsitektur,
         ACTIVE_MODEL.metadata.sha256_artefak,
-        ACTIVE_MODEL.metadata.siap_inferensi
+        ACTIVE_MODEL.metadata.siap_inferensi,
+        jaringan_offline.status()
     );
 
     // 6. Siapkan saluran serial dua arah untuk protokol biner Replay Dataset D2 (Chapter 8).
@@ -262,14 +303,10 @@ fn main() -> ! {
         UsbSerialJtag::new(peripherals.USB_DEVICE)
     };
 
-    // Gunakan nilai mikrodetik saat inisialisasi selesai (dicampur konstanta) sebagai boot_nonce
-    // agar host Python dapat mendeteksi bila perangkat mengalami restart di tengah sesi replay.
     let boot_nonce: u32 = (waktu_boot.elapsed().as_micros() as u32) ^ 0x4B45_4C35;
     let mut mesin_replay = MesinReplay::baru(boot_nonce);
     let mut working_buffer = WorkingBuffer::baru();
 
-    // Setelah baris penanda ini, firmware TIDAK mencetak log teks sembarangan agar aliran frame
-    // biner [0xA5, 0x5A, ...] dari/ke host Python tetap murni.
     println!(
         "[CH08][READY] boot_nonce=0x{:08X} menunggu paket biner replay (MAGIC=0xA55A)...",
         boot_nonce
@@ -277,6 +314,14 @@ fn main() -> ! {
 
     loop {
         let sekarang_ms = waktu_boot.elapsed().as_millis();
+
+        // Pembaruan non-blocking indikator LED RGB dan pemeriksaan timeout unduhan OTA.
+        let _ = klien_ota
+            .pengendali_led()
+            .perbarui(sekarang_ms, &mut driver_led);
+        let _ = klien_ota.periksa_timeout_unduh(sekarang_ms);
+
+        // Pemrosesan non-blocking frame serial Replay Dataset D2.
         let _ = mesin_replay.langkah_nonblok(
             &mut saluran_serial,
             &ACTIVE_MODEL,

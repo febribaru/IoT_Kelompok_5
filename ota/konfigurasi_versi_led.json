@@ -1,0 +1,39 @@
+{
+  "deskripsi": "Tabel pemetaan versi firmware ke warna LED RGB onboard (Add-on Chapter 10 - Febri 5A). Catatan: entri di bawah adalah konfigurasi rilis pengembangan/uji OTA, bukan klaim riwayat rilis produksi final.",
+  "status_hardware_pin_led": "PERLU_VERIFIKASI_CARRIER_BOARD",
+  "warna_status_dicadangkan": {
+    "self_test_kuning": [255, 180, 0],
+    "rollback_atau_error_merah": [255, 0, 0],
+    "mati": [0, 0, 0]
+  },
+  "daftar_versi": [
+    {
+      "fw_version": "0.1.0",
+      "fw_version_code": 100,
+      "nama_warna": "Biru",
+      "rgb": [0, 80, 255],
+      "keterangan": "Versi awal (baseline Slot A) pengembangan Chapter 7-10"
+    },
+    {
+      "fw_version": "0.1.1",
+      "fw_version_code": 101,
+      "nama_warna": "Hijau",
+      "rgb": [0, 200, 60],
+      "keterangan": "Kandidat versi uji pembaruan OTA ke-1 (T-OTA-01)"
+    },
+    {
+      "fw_version": "0.1.2",
+      "fw_version_code": 102,
+      "nama_warna": "Ungu",
+      "rgb": [180, 0, 220],
+      "keterangan": "Kandidat versi uji pembaruan OTA ke-2"
+    },
+    {
+      "fw_version": "0.2.0",
+      "fw_version_code": 200,
+      "nama_warna": "Sian",
+      "rgb": [0, 210, 210],
+      "keterangan": "Kandidat rilis integrasi minor berikutnya"
+    }
+  ]
+}

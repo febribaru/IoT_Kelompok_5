@@ -7,7 +7,9 @@
 | 2026-12-20 | Membangun skema SQLite, migrasi, contoh kueri agregasi, & dokumentasi indeks/backup | [`cloud/database/`](../../../cloud/database/) | Selesai (kode) | Menunggu koordinasi kueri final 6 kelompok statistik Mel (CH12) |
 | 2026-12-20 | Membangun layanan ingestion deklaratif V1–V8, surat mati, sanitasi allowlist, & deduplikasi DB | [`cloud/ingestion/ingestion_service.py`](../../../cloud/ingestion/ingestion_service.py) | Selesai (kode) | Lulus uji unit host; belum diuji ke broker nyata |
 | 2026-12-20 | Membangun web dashboard D1–D6 (3 keadaan, FW dari telemetri, progres OTA & deteksi mandek) | [`cloud/dashboard/`](../../../cloud/dashboard/) | Selesai (kode) | Lulus uji unit host; screenshot UI menyusul setelah data nyata masuk |
-| — | Uji integrasi `I2` (replay ≥30 menit) & `T-MQTT-04` (putus jaringan broker nyata) | — | Belum | Menunggu broker aktif + firmware CH09/CH08 Febri |
+| 2026-12-20 | Membangun kontrak data DB → statistik Mel (`KONTRAK_DATA_CH12.md`) dan peluncur lokal 1-perintah (`tools/jalankan_stack_5c.ps1`) | [`cloud/database/KONTRAK_DATA_CH12.md`](../../../cloud/database/KONTRAK_DATA_CH12.md), [`tools/jalankan_stack_5c.ps1`](../../../tools/jalankan_stack_5c.ps1) | Selesai (utilitas) | Mel bisa langsung menyusun SQL 6 kelompok statistik tanpa menunggu `I2–I4` |
+| 2026-12-20 | Uji end-to-end sintetis melalui broker Mosquitto 2.1.2 nyata (loopback ACL aktif, DB sementara) | [`tests/cloud/e2e_sintetis_broker.py`](../../../tests/cloud/e2e_sintetis_broker.py) | **LULUS (sintetis)** | 6/6 tahap lulus (`diterima=10`, `ditolak=6`, `duplikat=2`), termasuk real LWT `will`, dedup QoS 1 reconnect, `V1–V6` + tolak `live`, OTA Base64/SHA-256/ack/status, & dashboard `D1–D6`. **Bukan** bukti `I2–I4` hardware |
+| — | Uji integrasi `I2` (replay ≥30 menit) & `T-MQTT-04` (putus jaringan broker nyata dengan ESP32-S3) | — | Belum | Menunggu artefak model Putra, papan ESP32-S3, pin LED, & konfirmasi dosen `SELF_TEST` |
 
 ## Dependensi
 - Chapter yang dibutuhkan: CH09 (pembekuan kontrak MQTT M2), CH10 (format `ota/status` & `ota/ack`).

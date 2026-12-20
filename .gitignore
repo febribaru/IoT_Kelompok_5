@@ -36,3 +36,7 @@ Thumbs.db
 mqtt/broker/passwd
 mqtt/broker/data/
 
+# Raw large UCI Dataset D2 binaries (tracked via data/checksums.sha256 instead)
+data/raw/*.dat
+data/*.zip
+

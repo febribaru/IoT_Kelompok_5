@@ -35,21 +35,24 @@ def audit_batch(file_path):
             parts = line.strip().split()
 
             try:
-                if len(parts) < 3:
+                if len(parts) < 2:
                     raise ValueError("Jumlah kolom terlalu sedikit")
 
-                # Dua informasi pertama:
-                # kode kelas dan konsentrasi
-                class_code = int(parts[0].rstrip(";"))
-                concentration = float(parts[1])
+                # Token pertama berformat: kode_kelas;konsentrasi
+                if ";" not in parts[0]:
+                    raise ValueError("Header tidak berformat kode_kelas;konsentrasi")
+
+                class_text, concentration_text = parts[0].split(";", 1)
+                class_code = int(class_text)
+                concentration = float(concentration_text)
 
                 if not math.isfinite(concentration):
                     raise ValueError("Konsentrasi bukan angka finite")
 
                 features = {}
 
-                # Membaca 128 fitur sensor
-                for item in parts[2:]:
+                # Membaca 128 fitur sensor (mulai dari token kedua)
+                for item in parts[1:]:
                     index_text, value_text = item.split(":", 1)
 
                     index = int(index_text)

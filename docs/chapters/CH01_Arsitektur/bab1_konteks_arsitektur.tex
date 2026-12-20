@@ -1,0 +1,186 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=2.4cm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.2}
+
+\definecolor{edgeblue}{RGB}{222,237,250}
+\definecolor{cloudpurple}{RGB}{239,230,250}
+\definecolor{jointgray}{RGB}{242,242,242}
+\definecolor{pendingorange}{RGB}{255,242,220}
+
+\title{Bagian 1\\Konteks, Tujuan, dan Arsitektur Sistem IoT}
+\author{Kelompok 5 -- Kelas 5A\\Fokus pemodelan: D2/P2}
+\date{Semester Ganjil 2026/2027}
+
+\begin{document}
+\maketitle
+\begin{center}
+\fcolorbox{orange!70!black}{pendingorange}{\parbox{0.92\linewidth}{\textbf{Status dokumen: rancangan arsitektur.} Diagram menjelaskan rancangan sistem ujung ke ujung berdasarkan panduan penugasan. Diagram bukan bukti bahwa seluruh perangkat, firmware, broker, platform cloud, atau integrasi telah selesai diuji. Status implementasi harus diperbarui berdasarkan bukti aktual.}}
+\end{center}
+\tableofcontents
+\newpage
+
+\section{Konteks, Tujuan, dan Arsitektur Sistem}
+
+\subsection{Masalah yang dikerjakan}
+Sensor gas semikonduktor menghasilkan respons yang dipengaruhi oleh lebih dari satu jenis gas dan dapat berubah seiring waktu. Oleh karena itu, pengenalan gas tidak cukup dilakukan dengan membaca satu kanal sensor secara terpisah. Sistem menggunakan pola dari larik sensor dan model pembelajaran mesin untuk mengklasifikasikan karakteristik gas berdasarkan data sensor.
+
+Penugasan mengangkat tiga tantangan utama. Pertama, \textit{selektivitas}: satu sensor dapat merespons beberapa jenis gas sehingga diperlukan pengenalan pola dari sejumlah sensor. Kedua, \textit{pergeseran karakteristik} atau \textit{sensor drift}: respons sensor dapat berubah dalam rentang waktu panjang sehingga performa model perlu diuji pada batch atau periode yang berbeda. Ketiga, \textit{dinamika}: pada pemantauan kontinu, perubahan konsentrasi dapat berlangsung lebih cepat daripada respons sensor sehingga informasi temporal dapat menjadi penting.
+
+Dalam ruang lingkup Kelompok 5 Kelas 5A, pemodelan yang dikerjakan pada bagian ini menggunakan Dataset D2, yaitu \textit{Gas Sensor Array Drift Dataset at Different Concentrations}, dengan tugas P2 berupa klasifikasi enam jenis gas. Dataset ini berisi 10 batch, 128 fitur per sampel, dan enam label kelas. Evaluasi memperhatikan urutan batch/waktu agar data uji tidak tercampur dengan data latih secara acak.
+
+\textbf{Batas klaim.} Pengerjaan D2/P2 merupakan bagian dari sistem IoT yang lebih besar. Keberhasilan pelatihan Python tidak dengan sendirinya membuktikan bahwa model telah berhasil dijalankan pada ESP32-S3 atau bahwa komunikasi MQTT dan OTA telah terintegrasi. Pengujian pada perangkat dan platform harus dinyatakan selesai hanya setelah bukti pengujian tersedia.
+
+\subsection{Tujuan pembelajaran}
+Tujuan sistem dan pembelajaran pada penugasan ini adalah:
+\begin{enumerate}[label=\textbf{T\arabic*.},leftmargin=1.2cm]
+  \item Menyiapkan dataset sensor beserta metadata, checksum, dan pemahaman struktur batch/waktunya.
+  \item Melatih serta mengevaluasi model klasifikasi/regresi menggunakan Python dengan pembagian data yang sesuai dan pencegahan kebocoran data.
+  \item Mengubah model terlatih ke representasi yang dapat dijalankan pada mikrokontroler dan membandingkan keluaran Python dengan keluaran perangkat.
+  \item Mengembangkan firmware embedded pada ESP32-S3 untuk akuisisi/replay data, inferensi, dan komunikasi.
+  \item Menetapkan antarmuka komunikasi MQTT dan prosedur pembaruan firmware OTA yang memiliki pemeriksaan integritas serta mekanisme pemulihan.
+  \item Membangun platform penerimaan, validasi, penyimpanan, pemantauan, dan pengolahan telemetri.
+  \item Menghasilkan dokumentasi teknis yang dapat direproduksi dan menelusurkan setiap klaim numerik ke artefak pengujian.
+\end{enumerate}
+
+\subsection{Arsitektur sistem ujung ke ujung}
+Gambar~\ref{fig:arsitektur} menunjukkan alur sistem gabungan Kelas 5A dan 5C. Bagian Kelas 5A mencakup pengolahan data, pelatihan model, ekspor model, firmware, dan inferensi pada ESP32-S3. Bagian Kelas 5C mencakup ingestion, basis data, dasbor, statistik, pelaporan, dan layanan distribusi OTA. MQTT dan kontrak OTA menjadi antarmuka bersama yang perlu disepakati kedua kelas.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=0.62cm and 0.55cm,
+  block/.style={draw,rounded corners,thick,align=center,minimum width=2.35cm,minimum height=1.05cm,font=\small},
+  edge/.style={block,fill=edgeblue,draw=blue!60!black},
+  cloud/.style={block,fill=cloudpurple,draw=purple!65!black},
+  joint/.style={block,fill=jointgray,draw=black,double,double distance=1.2pt},
+  data/.style={-{Stealth[length=2.5mm]},thick},
+  back/.style={-{Stealth[length=2.5mm]},thick,dashed,orange!85!black}
+]
+\node[edge] (uci) {Dataset UCI\\D2 / P2};
+\node[edge,right=of uci] (prep) {Pra-pemrosesan\\dan validasi};
+\node[edge,right=of prep] (train) {Pelatihan Python\\dan evaluasi};
+\node[edge,right=of train] (export) {Ekspor model\\dan parameter};
+\node[edge,right=of export] (fw) {Firmware Rust\\ESP32-S3};
+\node[edge,right=of fw] (device) {ESP32-S3\\inferensi};
+\draw[data] (uci)--(prep);
+\draw[data] (prep)--(train);
+\draw[data] (train)--(export);
+\draw[data] (export)--(fw);
+\draw[data] (fw)--(device);
+
+\node[joint,below=1.35cm of device] (mqtt) {Broker MQTT\\kontrak topik};
+\node[cloud,left=of mqtt] (ingest) {Ingestion\\validasi dan deduplikasi};
+\node[cloud,left=of ingest] (db) {Basis data\\telemetri dan kejadian};
+\node[cloud,left=of db] (dash) {Dasbor\\status dan alarm};
+\node[cloud,left=of dash] (stats) {Statistik\\dan agregasi};
+\node[cloud,left=of stats] (report) {Laporan PDF\\gnuplot + LaTeX};
+\draw[data] (device)--node[right,font=\scriptsize]{telemetri} (mqtt);
+\draw[data] (mqtt)--(ingest);
+\draw[data] (ingest)--(db);
+\draw[data] (db)--(dash);
+\draw[data] (dash)--(stats);
+\draw[data] (stats)--(report);
+
+\node[joint,below=1.05cm of ingest] (ota) {Kontrak OTA\\manifes dan status};
+\node[cloud,left=of ota] (server) {Registri / server OTA\\paket dan hash};
+\draw[data] (server)--(ota);
+\draw[back] (ota.east) -| node[pos=0.25,right,font=\scriptsize,align=left]{perintah /\\paket firmware} (device.south);
+\draw[back] (device.south) -- node[right,font=\scriptsize]{status OTA} (mqtt.north);
+\draw[back] (ota.west) -- (server.east);
+
+\begin{scope}[on background layer]
+  \node[draw=blue!65!black,rounded corners,fit=(uci)(prep)(train)(export)(fw)(device),inner sep=0.25cm,label={[blue!65!black]above:\small Tanggung jawab Kelas 5A}] {};
+  \node[draw=purple!65!black,rounded corners,fit=(ingest)(db)(dash)(stats)(report)(server),inner sep=0.25cm,label={[purple!65!black]below:\small Tanggung jawab Kelas 5C}] {};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Rancangan arsitektur sistem IoT ujung ke ujung Kelas 5A--5C. Panah utuh menunjukkan aliran data utama; panah putus-putus menunjukkan aliran balik terkait OTA.}
+\label{fig:arsitektur}
+\end{figure}
+
+\textbf{Alur sisi 5A.} Dataset UCI dibaca dan diperiksa, kemudian diproses untuk pelatihan dan evaluasi di Python. Untuk ruang lingkup Kelompok 5, jalur data yang dikerjakan adalah D2/P2. Model beserta parameter pra-pemrosesan disiapkan sebagai artefak untuk proses ekspor dan integrasi firmware. ESP32-S3 dirancang untuk menjalankan inferensi dari data replay dan, apabila perangkat sensor tersedia serta telah diuji, dari akuisisi sensor langsung.
+
+\textbf{Alur sisi 5C.} Perangkat mengirim telemetri melalui MQTT. Platform melakukan validasi skema dan deduplikasi sebelum menyimpan data. Data tersimpan digunakan untuk pemantauan melalui dasbor serta perhitungan statistik dan pembangkitan laporan. Server OTA menyediakan paket dan manifes pembaruan untuk klien perangkat.
+
+\textbf{Status perangkat.} Pada tahap pekerjaan D2/P2 yang didokumentasikan di sini, pelatihan dan evaluasi Python telah dikerjakan. Pengujian inferensi pada ESP32-S3, mode live dengan sensor fisik, MQTT ujung ke ujung, dan OTA tetap merupakan pekerjaan integrasi yang harus dibuktikan oleh PIC terkait. Data replay tidak boleh dilaporkan sebagai pengukuran sensor langsung.
+
+\subsection{Pembagian tanggung jawab dan antarmuka}
+Tabel~\ref{tab:raci} merangkum pembagian tanggung jawab antarkelas. Simbol P berarti pelaksana, V berarti pemverifikasi, dan tanda -- berarti tidak menjadi pelaksana utama. Pekerjaan yang memiliki P pada kedua kelas merupakan pekerjaan bersama.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Pembagian tanggung jawab antarkelas (ringkasan RACI)}
+\label{tab:raci}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.0cm}cc>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Pekerjaan} & \textbf{5A} & \textbf{5C} & \textbf{Keluaran / antarmuka}\\
+\midrule
+Penyiapan dan dokumentasi dataset & P & -- & Kartu data dan checksum\\
+Pelatihan dan validasi model & P & -- & Model dan berkas metrik\\
+Kuantisasi dan ekspor bobot & P & -- & Bobot model dan hash\\
+Firmware Rust dan inferensi perangkat & P & -- & Firmware dan bukti uji perangkat\\
+Kontrak topik dan muatan MQTT & P & P & Kontrak MQTT yang disepakati\\
+Klien MQTT pada perangkat & P & V & Catatan uji publikasi\\
+Ingestion, validasi, dan deduplikasi & -- & P & Bukti penerimaan/penolakan muatan\\
+Penyimpanan, kueri, dan dasbor & -- & P & Skema basis data dan bukti dasbor\\
+Kontrak manifes OTA & P & P & Kontrak OTA yang disepakati\\
+Klien OTA pada perangkat & P & V & Log transisi keadaan\\
+Registri dan distribusi paket OTA & -- & P & Riwayat versi paket\\
+Statistik dan laporan PDF otomatis & -- & P & Berkas statistik, grafik, dan PDF\\
+Uji integrasi ujung ke ujung & P & P & Matriks pengujian integrasi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{PIC utama menurut pembagian kerja kelompok}
+\label{tab:pic}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{PIC} & \textbf{Wilayah} & \textbf{Tanggung jawab utama}\\
+\midrule
+Putra & 5A & Bagian 1, 4, 5, dan 6: arsitektur, dataset UCI, pelatihan Python, serta pembagian data dan pencegahan kebocoran. Fokus pemodelan kelompok: D2/P2.\\
+Febri & 5A & Bagian 7, 8, 10, dan 13: firmware ESP32-S3, inferensi, replay/live, OTA pada perangkat, dan pimpinan uji integrasi.\\
+Boy & 5C & Bagian 9, 11, 14, dan 17: kontrak/broker MQTT, platform cloud, linimasa, dan keamanan teknis.\\
+Mel & 5C & Bagian 2, 3, 12, 15, dan 16: format LaTeX/gnuplot, administrasi, statistik dan PDF otomatis, pengemasan, dan audit rubrik.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Aturan pengelolaan antarmuka}
+Agar pengembangan Kelas 5A dan 5C dapat berlangsung paralel, antarmuka bersama harus dikelola secara terkendali dengan ketentuan berikut.
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=1.2cm]
+  \item Kontrak topik dan muatan MQTT serta kontrak manifes OTA dibahas dan dibekukan bersama pada Milestone M2. Rincian nama topik, medan, tipe data, satuan, dan status harus mengikuti dokumen kontrak resmi, bukan ditetapkan sepihak oleh satu PIC.
+  \item Setelah kontrak dibekukan, perubahan harus diajukan secara tertulis, disetujui perwakilan kedua kelas, dan dicatat dalam riwayat versi.
+  \item Versi skema harus dinyatakan melalui medan \texttt{schema\_version}. Penerima harus menangani versi yang tidak dikenal secara eksplisit dan mencatat penolakannya.
+  \item Kelas 5A menyediakan penerbit tiruan (stub) untuk mengirim muatan uji sesuai kontrak. Kelas 5C menyediakan broker uji, pelanggan pencatat, dan paket OTA tiruan agar pengembangan klien dapat dilakukan sebelum seluruh platform siap.
+  \item Muatan yang berasal dari penerbit tiruan harus ditandai \texttt{synthetic: true}. Data sintetis harus dapat dibedakan dari data operasional dan tidak boleh tercampur dalam statistik hasil akhir.
+\end{enumerate}
+
+\textbf{Catatan komitmen M2.} Pada tahap penyusunan bagian ini, rincian kontrak MQTT dan OTA tidak dituliskan sebagai nilai final karena harus disepakati dan dibekukan bersama oleh 5A dan 5C. Keluaran bagian ini adalah rancangan arsitektur, pembagian tanggung jawab, dan aturan perubahan antarmuka; dokumen kontrak v1.0 menjadi artefak tersendiri.
+
+\section*{Referensi dokumen}
+\begin{enumerate}[label={[\arabic*]}]
+  \item Panduan Penugasan Kolaboratif Mata Kuliah Teknologi IoT, ``Sistem IoT Terintegrasi untuk Inferensi Sensor Gas'', Bagian 1.
+  \item Dokumen Pembagian Kerja Teknologi IoT Kelas 5A dan 5C, pembagian PIC Bagian 1--17.
+\end{enumerate}
+
+\end{document}

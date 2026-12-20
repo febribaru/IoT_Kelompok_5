@@ -2,8 +2,8 @@
 
 **PIC Pengirim:** Boy / Naufaliano Saputra (Kelas 5C — CH09, CH11, CH14, CH17)  
 **PIC Penerima:** Mel / Imelda Luthfi K.R (Kelas 5C — CH12 Statistik & Laporan PDF LaTeX)  
-**Waktu Pembangkitan (`stat.json`):** `2026-12-20T17:37:45Z`  
-**Sumber Basis Data:** `cloud/database/iot5_platform.db` (hanya baris nyata `synthetic = 0`, `mode = 'replay'`; payload sintetis `I1` dan uji ketahanan terisolasi `I6` **dikecualikan 100%**)
+**Waktu Pembangkitan (`stat.json`):** `2026-12-20T17:42:23Z`  
+**Sumber Basis Data:** `cloud/database/iot5_platform.db` (`SHA-256: 128a52259f949faa0a11c1d034cc12fd6195e719f5e4619423421b9d9171a2f6`; hanya baris nyata `synthetic = 0`, `mode = 'replay'`; payload sintetis `I1` dan uji ketahanan terisolasi `I6` **dikecualikan 100%**)
 
 ---
 
@@ -13,16 +13,17 @@ Seluruh berkas di bawah ini dibangkitkan otomatis menggunakan [`cloud/database/e
 
 | Berkas di Repositori | Fungsi pada Pipeline `I5` / CH12 | Checksum SHA-256 / Keterangan |
 |---|---|---|
-| [`hasil/stat.json`](./stat.json) | Sumber makro LaTeX `laporan/nilai.tex` (`bangkit_nilai.py`) | File SHA-256: `f55eacc13f963ccf7c4cd69830277e33ade76ed5eda6019ae005dd943a9aa7ac`<br>`sha256_stat` kanonik: `342e898f583bbe226a39c8305074eebafe370509a95a50a1b4227720be9da845` |
+| [`hasil/stat.json`](./stat.json) | Sumber gabungan `bangkit_nilai.py` & `statistik.py` | File SHA-256: `4d217e4faf886e65c94c76b2b59d9a75b4ea0ac14bc615f568dd79f5fe1eda49`<br>`sha256_stat` kanonik: `f27ec16c8918fa502b6a42328542545a5150a20a88e8249ca992246733d93951` |
 | [`hasil/rekap_telemetri_db_5c.csv`](./rekap_telemetri_db_5c.csv) | Jejak audit 100 baris `telemetri_inference` nyata dari SQLite (pengganti `.db` yang di-ignore git) | File SHA-256: `02115201b418719cb6c2c7e6447e8fa9968eef203fafbe7fff015cc7bbfc5fcc` |
 | [`hasil/penghitung_penerimaan.csv`](./penghitung_penerimaan.csv) | Rekap `audit_penerimaan` (`diterima=100, ditolak=0, duplikat=60`) | Cocok dengan `stat.json` |
 | [`hasil/surat_mati.csv`](./surat_mati.csv) | Rekap penolakan `surat_mati` pada sesi nyata (`0` baris ditolak) | Kosong (header saja) |
 | [`hasil/registri_firmware.csv`](./registri_firmware.csv) | Registri firmware normal (`v0.1.0` code 100 & `v0.1.1` code 101; bebas `-failtest`) | Cocok dengan SHA-256 biner `ota/artefak_uji/` |
-| [`hasil/dat/penerimaan_waktu.dat`](./dat/penerimaan_waktu.dat) | Kelompok 1 Tabel 12.1 — Kesehatan penerimaan per jam (`gnuplot`) | `2026-12-20T16:00:00Z esp32s3-kel5-01 100 0 60` |
-| [`hasil/dat/ketersediaan_perangkat.dat`](./dat/ketersediaan_perangkat.dat) | Kelompok 2 Tabel 12.1 — Ketersediaan perangkat (`online`, `shutdown`, `will`) | Kosong hingga perangkat fisik mengirim `state/online` non-sintetis |
-| [`hasil/dat/sebaran_inferensi.dat`](./dat/sebaran_inferensi.dat) | Kelompok 3 Tabel 12.1 — Distribusi prediksi kelas D2 & rata-rata latensi inferensi (`us`) | `etilena=4`, `amonia=46`, `asetaldehida=50` (total `100` baris, rerata `149.07 us`) |
-| [`hasil/dat/latensi_cdf.dat`](./dat/latensi_cdf.dat) | Kelompok 4 Tabel 12.1 — ECDF kelatenan ujung ke ujung (`ts_sync=1`) | `100` titik CDF (`median=26362.259 ms`, `p95=48367.089 ms`) |
-| [`hasil/dat/ota_timeline.dat`](./dat/ota_timeline.dat) | Kelompok 5 Tabel 12.1 — Garis waktu transisi kampanye OTA nyata | Menunggu eksekusi papan fisik `I3` & `I4` (`ota_berhasil=0`, `ota_rollback=0`) |
+| [`hasil/dat/penerimaan.dat`](./dat/penerimaan.dat) & [`penerimaan_waktu.dat`](./dat/penerimaan_waktu.dat) | Kelompok 1 Tabel 12.1 — Kesehatan penerimaan (`01_kesehatan_penerimaan.sql`) | `diterima=100, ditolak=0, duplikat=60` |
+| [`hasil/dat/ketersediaan.dat`](./dat/ketersediaan.dat) & [`ketersediaan_perangkat.dat`](./dat/ketersediaan_perangkat.dat) | Kelompok 2 Tabel 12.1 — Ketersediaan perangkat (`02_ketersediaan_perangkat.sql`) | Kosong hingga perangkat fisik mengirim `state/online` non-sintetis |
+| [`hasil/dat/sebaran_inferensi.dat`](./dat/sebaran_inferensi.dat) | Kelompok 3 Tabel 12.1 — Distribusi prediksi kelas D2 (`03_sebaran_inferensi.sql`) | `etilena=4`, `amonia=46`, `asetaldehida=50` (total `100` baris, rerata `149.07 us`) |
+| [`hasil/dat/latensi_cdf.dat`](./dat/latensi_cdf.dat) | Kelompok 4 Tabel 12.1 — 6 kolom ECDF kelatenan ujung ke ujung (`04_latensi_ujung_ke_ujung.sql` & `latensi_cdf.gp`) | `100` baris (`median=26362.259 ms`, `p95=48367.089 ms`) |
+| [`hasil/dat/ota_timeline.dat`](./dat/ota_timeline.dat) | Kelompok 5 Tabel 12.1 — 10 kolom transisi kampanye OTA (`05_kampanye_ota.sql` & `ota_timeline.gp`) | Menunggu eksekusi papan fisik `I3` & `I4` (`ota_berhasil=0`, `ota_rollback=0`) |
+| [`hasil/dat/pembandingan_perangkat.dat`](./dat/pembandingan_perangkat.dat) | Kelompok 6 Tabel 12.1 — Pembandingan perangkat (`06_pembandingan_perangkat.sql`) | `1` perangkat (`esp32s3-kel5-01`, `100` sampel, `0.149 ms`) |
 
 ---
 

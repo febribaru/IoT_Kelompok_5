@@ -1,0 +1,2 @@
+# device_id	fw_version	mode	total_inferensi	rata_latensi_inferensi_ms	rata_latensi_ujung_ms	min_latensi_ujung_ms	max_latensi_ujung_ms
+esp32s3-kel5-01	0.1.0	replay	100	0.149	24518.301	0.0	50899.764

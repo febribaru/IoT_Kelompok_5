@@ -1,8 +1,12 @@
 {
   "periode_awal": "2026-12-20",
   "periode_akhir": "2026-12-20",
-  "waktu_bangkit": "2026-12-20T17:37:45Z",
+  "waktu_bangkit": "2026-12-20T17:42:23Z",
+  "dibuat_pada_utc": "2026-12-20T17:42:23.956765+00:00",
   "versi_pembangkit": "1.0.0",
+  "sumber_db": "iot5_platform.db",
+  "sumber_db_sha256": "128a52259f949faa0a11c1d034cc12fd6195e719f5e4619423421b9d9171a2f6",
+  "filter_wajib": "synthetic = 0 AND di_luar_rentang = 0",
   "jumlah_perangkat": 1,
   "baris_dipakai": 100,
   "baris_dikecualikan": 0,
@@ -25,5 +29,25 @@
       "rata_latensi_inf_us": 149.07
     }
   ],
-  "sha256_stat": "342e898f583bbe226a39c8305074eebafe370509a95a50a1b4227720be9da845"
+  "statistik": {
+    "penerimaan": {
+      "total": 160,
+      "diterima": 100,
+      "ditolak": 0,
+      "duplikat": 60
+    },
+    "inferensi": {
+      "total": 100,
+      "rata_latensi_inferensi_ms": 0.149,
+      "rata_latensi_ujung_ms": 24518.301,
+      "min_latensi_ujung_ms": 0.0,
+      "max_latensi_ujung_ms": 50899.764
+    },
+    "ota": {
+      "total_kampanye": 4,
+      "berhasil_aktivasi": 0,
+      "rollback": 0
+    }
+  },
+  "sha256_stat": "f27ec16c8918fa502b6a42328542545a5150a20a88e8249ca992246733d93951"
 }

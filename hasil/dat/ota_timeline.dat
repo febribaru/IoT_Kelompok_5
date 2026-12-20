@@ -1,1 +1,1 @@
-# campaign_id device_id state ts_efektif
+# campaign_id	device_id	state	state_sebelumnya	fw_version_berjalan	fw_version_sasaran	chunk_diterima	chunk_total	alasan	ts_efektif

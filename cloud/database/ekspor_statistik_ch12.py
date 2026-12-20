@@ -209,12 +209,24 @@ def export_ch12_stats(
             else "Tersedia >= 2 perangkat untuk uji pembandingan di CH12."
         )
 
-        # Susun payload kanonik kompatibel dengan laporan/tools/bangkit_nilai.py
+        # Susun payload kanonik kompatibel dengan laporan/tools/bangkit_nilai.py & laporan/tools/statistik.py
+        db_sha256 = hashlib.sha256(db_path.read_bytes()).hexdigest()
+        avg_inf_ms = round(
+            sum(float(r["rata_latensi_inf_us"]) * int(r["frekuensi"]) for r in inf_rows) / (baris_dipakai * 1000.0),
+            3,
+        ) if baris_dipakai > 0 else 0.0
+        avg_e2e_ms = round(sum(lat_vals) / len(lat_vals), 3) if lat_vals else 0.0
+        min_e2e_ms = round(min(lat_vals), 3) if lat_vals else 0.0
+
         core_stats = {
             "periode_awal": periode_awal,
             "periode_akhir": periode_akhir,
             "waktu_bangkit": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "dibuat_pada_utc": datetime.now(timezone.utc).isoformat(),
             "versi_pembangkit": VERSI_PEMBANGKIT,
+            "sumber_db": db_path.name,
+            "sumber_db_sha256": db_sha256,
+            "filter_wajib": "synthetic = 0 AND di_luar_rentang = 0",
             "jumlah_perangkat": int(jumlah_perangkat),
             "baris_dipakai": int(baris_dipakai),
             "baris_dikecualikan": int(baris_dikecualikan),
@@ -230,11 +242,54 @@ def export_ch12_stats(
             "ota_gagal": int(ota_gagal),
             "catatan_pembandingan_perangkat": catatan_cmp,
             "pembandingan_perangkat": [dict(r) for r in dev_cmp],
+            "statistik": {
+                "penerimaan": {
+                    "total": int(pesan_diterima + pesan_ditolak + pesan_duplikat),
+                    "diterima": int(pesan_diterima),
+                    "ditolak": int(pesan_ditolak),
+                    "duplikat": int(pesan_duplikat),
+                },
+                "inferensi": {
+                    "total": int(baris_dipakai),
+                    "rata_latensi_inferensi_ms": avg_inf_ms,
+                    "rata_latensi_ujung_ms": avg_e2e_ms,
+                    "min_latensi_ujung_ms": min_e2e_ms,
+                    "max_latensi_ujung_ms": lat_max,
+                },
+                "ota": {
+                    "total_kampanye": len(ota_rows),
+                    "berhasil_aktivasi": int(ota_berhasil),
+                    "rollback": int(ota_rollback),
+                },
+            },
         }
         canonical_hash = hashlib.sha256(
             json.dumps(core_stats, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
         core_stats["sha256_stat"] = canonical_hash
+
+        # Sinkronkan format 6 berkas .dat dengan laporan/query/01..06_*.sql milik Mel (kompatibel kolom gnuplot/*.gp)
+        dir_query_mel = ROOT / "laporan" / "query"
+        pemetaan_mel = {
+            "01_kesehatan_penerimaan.sql": "penerimaan.dat",
+            "02_ketersediaan_perangkat.sql": "ketersediaan.dat",
+            "03_sebaran_inferensi.sql": "sebaran_inferensi.dat",
+            "04_latensi_ujung_ke_ujung.sql": "latensi_cdf.dat",
+            "05_kampanye_ota.sql": "ota_timeline.dat",
+            "06_pembandingan_perangkat.sql": "pembandingan_perangkat.dat",
+        }
+        if dir_query_mel.exists() and not awal and not akhir:
+            for sql_nama, dat_nama in pemetaan_mel.items():
+                sql_path = dir_query_mel / sql_nama
+                if sql_path.exists():
+                    cur_m = conn.execute(sql_path.read_text(encoding="utf-8"))
+                    kolom_m = [d[0] for d in cur_m.description] if cur_m.description else []
+                    baris_m = cur_m.fetchall()
+                    with open(dat_dir / dat_nama, "w", encoding="utf-8", newline="") as fm:
+                        wm = csv.writer(fm, delimiter="\t")
+                        if kolom_m:
+                            wm.writerow([f"# {kolom_m[0]}"] + kolom_m[1:])
+                        wm.writerows([[r[i] for i in range(len(kolom_m))] for r in baris_m])
 
         stat_path = out_dir / "stat.json"
         stat_bytes = (json.dumps(core_stats, indent=2) + "\n").encode("utf-8")

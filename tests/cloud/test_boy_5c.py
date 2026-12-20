@@ -127,6 +127,34 @@ class TestBoy5C(unittest.TestCase):
         self.assertEqual(eng.process_message("iot5/k5/esp32s3-kel5-01/telemetry/raw", json.dumps(oob).encode()), "diterima")
         row = eng.conn.execute("SELECT di_luar_rentang, ts_sync FROM telemetri_raw WHERE msg_id='m-oob-1'").fetchone()
         self.assertEqual(row, (1, 0))
+
+        # Mode `live` tidak dipakai pada konfigurasi Kelompok 5 (ditolak V4)
+        self.assertEqual(
+            eng.process_message(topic, json.dumps(self._valid_inf("m-live", mode="live")).encode()),
+            "ditolak:tipe_salah:mode",
+        )
+
+        # Alarm dengan `jenis` di luar daftar resmi M2 ditolak
+        bad_alarm = {
+            "schema_version": "1.0",
+            "device_id": "esp32s3-kel5-01",
+            "msg_id": "m-alm-bad",
+            "ts": utc_iso(),
+            "ts_sync": True,
+            "uptime_ms": 2500,
+            "fw_version": "0.1.0",
+            "mode": "replay",
+            "synthetic": False,
+            "jenis": "jenis_tidak_terdaftar",
+            "tingkat": "peringatan",
+            "nilai_pemicu": 1.0,
+            "ambang": 0.5,
+            "pesan": "uji enum alarm",
+        }
+        self.assertEqual(
+            eng.process_message("iot5/k5/esp32s3-kel5-01/event/alarm", json.dumps(bad_alarm).encode()),
+            "ditolak:tipe_salah:jenis",
+        )
         eng.close()
 
     def test_dashboard_d1_to_d6(self):

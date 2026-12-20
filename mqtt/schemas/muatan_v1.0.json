@@ -1,9 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Kontrak Muatan MQTT IoT5 Kelompok 5 v1.0 (Draf D2-Only)",
+  "title": "Kontrak Muatan MQTT IoT5 Kelompok 5 v1.0 (D2-Only, Mode Replay)",
+  "tenant_default": "k5",
+  "device_id_default": "esp32s3-kel5-01",
   "schema_version_allowed": ["1.0"],
   "max_payload_bytes": 4096,
   "allowed_device_id_regex": "^[a-z0-9-]+$",
+  "active_mode": "replay",
+  "d2_label_idx_map": {
+    "0": "etanol",
+    "1": "etilena",
+    "2": "amonia",
+    "3": "asetaldehida",
+    "4": "aseton",
+    "5": "toluena"
+  },
+  "rate_limits": {
+    "telemetry/inference": "1/detik",
+    "telemetry/raw": "non-aktif (kompatibilitas: 10/detik)",
+    "telemetry/health": "1/menit",
+    "event/alarm": "jeda minimum 10 detik per jenis",
+    "ota/ack": "1 per potongan",
+    "ota/chunk": "20/detik"
+  },
   "required_common": {
     "schema_version": "string",
     "device_id": "string",
@@ -16,8 +35,23 @@
     "synthetic": "boolean"
   },
   "enums": {
-    "mode": ["replay", "live"],
+    "mode": ["replay"],
     "tugas": ["klasifikasi", "regresi"],
+    "d2_label": [
+      "etanol",
+      "etilena",
+      "amonia",
+      "asetaldehida",
+      "aseton",
+      "toluena"
+    ],
+    "alarm_jenis": [
+      "anomali_skor",
+      "memori_rendah",
+      "mqtt_disconnect_berulang",
+      "ota_gagal",
+      "inferensi_lambat"
+    ],
     "tingkat": ["info", "peringatan", "kritis"],
     "status": ["online", "offline"],
     "ota_state": [
@@ -51,7 +85,8 @@
       }
     },
     "telemetry/raw": {
-      "note": "Opsional / tidak aktif pada konfigurasi D2-only tanpa sensor gas fisik dan ADS1115.",
+      "status": "tidak_aktif",
+      "note": "Tidak aktif pada konfigurasi D2-only tanpa sensor gas fisik dan ADS1115; dipertahankan di skema untuk kompatibilitas struktur Lampiran A.",
       "required": {
         "kanal": "array",
         "nilai_adc": "array",

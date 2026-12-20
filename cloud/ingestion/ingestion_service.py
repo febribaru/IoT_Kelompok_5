@@ -296,6 +296,10 @@ class IngestionEngine:
                 if data["tingkat"] not in enums["tingkat"]:
                     self._catat_surat_mati(topik, "tipe_salah:tingkat", raw_bytes, dev_id)
                     return "ditolak:tipe_salah:tingkat"
+                allowed_jenis = enums.get("alarm_jenis")
+                if allowed_jenis and data["jenis"] not in allowed_jenis:
+                    self._catat_surat_mati(topik, "tipe_salah:jenis", raw_bytes, dev_id)
+                    return "ditolak:tipe_salah:jenis"
                 self.conn.execute(
                     """INSERT INTO kejadian_alarm (
                         schema_version, device_id, msg_id, ts_terima, ts_efektif, fw_version,

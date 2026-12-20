@@ -1,18 +1,19 @@
 # Chapter 09 — Kontrak MQTT dan Broker
 
 **PIC:** Boy (5C)  
-**Status:** Proses (draf kontrak, skema deklaratif, contoh payload, dan konfigurasi broker siap — menunggu pembekuan bersama M2 dengan Putra & Febri)  
+**Status:** Proses (seluruh nilai teknis `[ISI]` telah dilengkapi di kontrak & skema — siap disosialisasikan dan disahkan bersama Putra & Febri; **tanpa mode `live`**, menunggu uji broker nyata)  
 **Dokumentasi chapter:** `docs/chapters/CH09_Kontrak_MQTT/`
 
 ## Tujuan
 Menetapkan kontrak topik, payload, QoS, identitas perangkat, timestamp, LWT, aturan validasi V1–V8, dan aturan deduplikasi.
 
 ## Checklist pekerjaan
-- [x] Siapkan draf kontrak MQTT v1.0 sesuai Lampiran A dan penyesuaian D2-only (tanpa sensor fisik/ADS1115).
+- [x] Siapkan draf kontrak MQTT v1.0 sesuai Lampiran A dan penyesuaian D2-only (tanpa sensor fisik/ADS1115/mode `live`).
+- [x] Lengkapi seluruh nilai teknis usulan M2 (`tenant=k5`, `device_id=esp32s3-kel5-01`, rate limit, `V6=4096 byte`, enum `alarm_jenis`, `telemetry/raw` non-aktif, mapping `label_idx` 0–5 D2 terverifikasi dari arsip dataset).
 - [x] Definisikan skema deklaratif (`muatan_v1.0.json`) beserta contoh payload ilustratif/sintetis.
 - [x] Siapkan konfigurasi broker Eclipse Mosquitto, ACL hak akses minimum, dan skrip pelanggan pencatat M1–M2.
 - [x] Identifikasi perbedaan draf skema lintas-PIC terhadap `firmware/src/telemetri.rs` dan `ota/manifests/contoh_manifes_lampiran_b.json`.
-- [ ] Sepakati nilai `[ISI]` & bekukan `kontrak_mqtt_v1.0.md` bersama Putra dan Febri pada Milestone M2 (`tenant`, `device_id`, rate limit, batas ukuran V6, daftar `jenis` alarm, status `telemetry/raw`, mapping `label_idx` 0–5).
+- [ ] Konfirmasi akhir & tanda tangan pembekuan `kontrak_mqtt_v1.0.md` bersama Putra dan Febri.
 - [ ] Jalankan uji publish/subscribe nyata dengan broker Mosquitto dan firmware ESP32-S3 (`I1`, `I2`, `T-MQTT-01..06`).
 
 ## Keluaran yang diharapkan

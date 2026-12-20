@@ -1,0 +1,29 @@
+{
+  "periode_awal": "2026-12-20",
+  "periode_akhir": "2026-12-20",
+  "waktu_bangkit": "2026-12-20T17:37:45Z",
+  "versi_pembangkit": "1.0.0",
+  "jumlah_perangkat": 1,
+  "baris_dipakai": 100,
+  "baris_dikecualikan": 0,
+  "pesan_diterima": 100,
+  "pesan_ditolak": 0,
+  "pesan_duplikat": 60,
+  "laju_penolakan": 0.0,
+  "latensi_median_ms": 26362.259,
+  "latensi_p95_ms": 48367.089,
+  "latensi_maks_ms": 50899.764,
+  "ota_berhasil": 0,
+  "ota_rollback": 0,
+  "ota_gagal": 0,
+  "catatan_pembandingan_perangkat": "Hanya 1 perangkat aktif; uji statistik antarperangkat tidak berlaku tanpa >= 2 papan.",
+  "pembandingan_perangkat": [
+    {
+      "device_id": "esp32s3-kel5-01",
+      "fw_version": "0.1.0",
+      "jumlah_sampel": 100,
+      "rata_latensi_inf_us": 149.07
+    }
+  ],
+  "sha256_stat": "342e898f583bbe226a39c8305074eebafe370509a95a50a1b4227720be9da845"
+}

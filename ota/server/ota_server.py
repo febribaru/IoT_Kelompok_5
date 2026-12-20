@@ -221,7 +221,16 @@ def publish_ota_campaign(
     is_failtest = isolated_failtest or ("failtest" in fw_version.lower()) or ("failtest" in bin_path.name.lower())
     srv = OtaServerEngine(db_path)
     if not is_failtest:
-        srv.register_firmware(bin_path, fw_version, fw_version_code, f"Kampanye {campaign_id}", registry_csv=registry_csv)
+        existing_note = srv.conn.execute(
+            "SELECT catatan_perubahan FROM registri_firmware WHERE fw_version = ?",
+            (fw_version,),
+        ).fetchone()
+        note_to_use = (
+            existing_note[0]
+            if (existing_note and existing_note[0] and not str(existing_note[0]).startswith("Kampanye "))
+            else f"Kampanye {campaign_id}"
+        )
+        srv.register_firmware(bin_path, fw_version, fw_version_code, note_to_use, registry_csv=registry_csv)
     manifest, chunks = srv.build_manifest(
         bin_path=bin_path,
         campaign_id=campaign_id,

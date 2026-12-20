@@ -14,6 +14,7 @@ Keluaran `stat.json` memakai nama kunci yang kompatibel langsung dengan `laporan
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import math
@@ -240,6 +241,48 @@ def export_ch12_stats(
         stat_path.write_bytes(stat_bytes)
         file_sha = hashlib.sha256(stat_bytes).hexdigest()
         (out_dir / "stat.json.sha256").write_text(f"{file_sha}  stat.json\n", encoding="utf-8")
+
+        # 7. Ekspor CSV jejak audit baris-demi-baris untuk verifikasi I5 (karena *.db di-.gitignore)
+        rekap_cols = [
+            "id", "device_id", "msg_id", "ts_perangkat", "ts_terima", "ts_efektif",
+            "ts_sync", "uptime_ms", "fw_version", "mode", "synthetic", "di_luar_rentang",
+            "model_id", "tugas", "label", "label_idx", "latensi_inferensi_us",
+            "latensi_ujung_ms", "sumber_cuplikan",
+        ]
+        rekap_rows = conn.execute(
+            f"""SELECT {', '.join(rekap_cols)}
+                FROM telemetri_inference
+                WHERE synthetic = 0 {tc_inf}
+                ORDER BY id ASC""",
+            tp_inf,
+        ).fetchall()
+        rekap_csv = out_dir / "rekap_telemetri_db_5c.csv"
+        with open(rekap_csv, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(rekap_cols)
+            for r in rekap_rows:
+                w.writerow([r[c] for c in rekap_cols])
+        rekap_sha = hashlib.sha256(rekap_csv.read_bytes()).hexdigest()
+        (out_dir / "rekap_telemetri_db_5c.csv.sha256").write_text(
+            f"{rekap_sha}  rekap_telemetri_db_5c.csv\n", encoding="utf-8"
+        )
+
+        # 8. Ekspor bukti kesehatan ingestion (penghitung_penerimaan.csv & surat_mati.csv)
+        with open(out_dir / "penghitung_penerimaan.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["ts_utc", "diterima", "ditolak", "duplikat"])
+            w.writerow([core_stats["waktu_bangkit"], int(pesan_diterima), int(pesan_ditolak), int(pesan_duplikat)])
+
+        sm_rows = conn.execute(
+            "SELECT ts_terima, topik_asal, versi_diharapkan, alasan_tolak, ukuran_byte, muatan_utuh "
+            "FROM surat_mati ORDER BY id ASC"
+        ).fetchall()
+        with open(out_dir / "surat_mati.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f)
+            w.writerow(["ts_terima", "topik_asal", "versi_diharapkan", "alasan_tolak", "ukuran_byte", "muatan_utuh"])
+            for r in sm_rows:
+                w.writerow([r[0], r[1], r[2], r[3], r[4], r[5]])
+
         return core_stats
     finally:
         conn.close()

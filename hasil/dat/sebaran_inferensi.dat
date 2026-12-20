@@ -1,0 +1,4 @@
+# device_id label_idx label frekuensi rata_latensi_inf_us
+esp32s3-kel5-01 1 etilena 4 149.50
+esp32s3-kel5-01 2 amonia 46 149.09
+esp32s3-kel5-01 3 asetaldehida 50 149.02

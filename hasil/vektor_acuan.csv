@@ -1,0 +1,4 @@
+# Template kosong keluaran referensi Python untuk >= 100 vektor acuan (Chapter 7).
+# JANGAN mengisi baris fiktif/simulasi palsu. Diisi otomatis dari set uji PIC Putra (Chapter 5/6)
+# yang mencakup nilai fitur terkecil, nilai fitur terbesar, dan sampel kelas paling jarang.
+sample_id,batch_id,true_label,kategori_vektor,pred_index,pred_label,max_score,s0,s1,s2,s3,s4,s5,model_sha256

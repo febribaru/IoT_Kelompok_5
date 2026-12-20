@@ -1,0 +1,14 @@
+# Konfigurasi kompilasi target ESP32-S3-WROOM-1-N16R8 (16 MB Quad SPI Flash, 8 MB Octal SPI PSRAM).
+include = ["esp-config.toml"]
+
+[target.xtensa-esp32s3-none-elf]
+runner = "espflash flash --monitor --chip esp32s3 --flash-size 16mb --partition-table partisi.csv"
+rustflags = [
+  "-C", "link-arg=-nostartfiles",
+]
+
+[build]
+target = "xtensa-esp32s3-none-elf"
+
+[unstable]
+build-std = ["alloc", "core"]

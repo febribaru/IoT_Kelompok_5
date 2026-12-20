@@ -1,0 +1,43 @@
+[package]
+name         = "iot_kelompok5_firmware"
+version      = "0.1.0"
+edition      = "2024"
+rust-version = "1.95"
+description  = "Firmware Rust bare-metal no_std untuk inferensi TinyML Dataset D2 pada ESP32-S3-WROOM-1-N16R8 (Chapter 7)"
+authors      = ["Febri (Kelas 5A) - IoT Kelompok 5"]
+
+[lib]
+name = "iot_kelompok5_firmware"
+path = "src/lib.rs"
+
+[[bin]]
+name = "esp32s3_firmware"
+path = "src/main.rs"
+
+[features]
+default     = ["psram-octal"]
+# Mengaktifkan inisialisasi Octal SPI PSRAM 8 MB pada modul ESP32-S3-WROOM-1-N16R8.
+psram-octal = []
+
+[dependencies]
+# Crate murni no_std yang berjalan identik di target Xtensa ESP32-S3 maupun unit test host.
+heapless = "0.8.0"
+libm     = "0.2.16"
+
+[target.'cfg(target_arch = "xtensa")'.dependencies]
+critical-section       = "1.2.0"
+esp-alloc              = { version = "0.11.0", features = ["esp32s3"] }
+esp-backtrace          = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3"] }
+esp-hal                = { version = "~1.2.2", features = ["esp32s3", "unstable"] }
+esp-println            = { version = "0.18.0", features = ["esp32s3"] }
+
+[profile.dev]
+# Profil debug default terlalu besar dan lambat untuk perangkat embedded.
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug         = 2
+lto           = "fat"
+opt-level     = "s"

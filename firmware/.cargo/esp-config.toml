@@ -1,0 +1,2 @@
+# Konfigurasi runtime esp-hal (jangan menyimpan kredensial/rahasia di file ini).
+[env]

@@ -1,0 +1,3 @@
+# Template kosong keluaran aktual papan ESP32-S3-WROOM-1-N16R8 untuk >= 100 vektor acuan tanpa Wi-Fi (Chapter 7).
+# JANGAN mengisi hasil pengujian host PC ke file ini. File ini wajib berasal dari tangkapan serial perangkat ESP32-S3.
+sample_id,batch_id,true_label,pred_index,pred_label,max_score,s0,s1,s2,s3,s4,s5,infer_us,model_sha256

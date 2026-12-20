@@ -1,0 +1,10 @@
+# Tabel Partisi ESP32-S3-WROOM-1-N16R8 (16 MB Quad SPI Flash = 0x1000000 byte)
+# Dirancang untuk Chapter 7 (firmware utama), Chapter 8 (data replay D2), dan Chapter 10 (dual-slot OTA rollback).
+# Seluruh partisi bertipe `app` diselaraskan pada batas 64 KB (0x10000) sesuai syarat MMU ESP32-S3.
+# Name,     Type, SubType, Offset,   Size,     Flags
+nvs,        data, nvs,     0x9000,   0x6000,
+otadata,    data, ota,     0xf000,   0x2000,
+phy_init,   data, phy,     0x11000,  0x1000,
+ota_0,      app,  ota_0,   0x20000,  0x300000,
+ota_1,      app,  ota_1,   0x320000, 0x300000,
+replay_d2,  data, spiffs,  0x620000, 0x900000,

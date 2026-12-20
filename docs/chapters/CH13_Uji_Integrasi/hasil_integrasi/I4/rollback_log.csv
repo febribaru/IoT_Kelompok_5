@@ -1,0 +1,3 @@
+# Template kosong log pengujian OTA gagal dan rollback (I4).
+# Jangan mengisi hasil simulasi host sebagai bukti rollback perangkat keras.
+campaign_id,skenario_gagal,uptime_ms,state_sebelumnya,state,alasan,fw_version_aktif,slot_aktif,dashboard_menunjukkan_gagal,telemetri_pulih

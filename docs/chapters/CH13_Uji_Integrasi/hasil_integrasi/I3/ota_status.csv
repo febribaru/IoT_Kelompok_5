@@ -1,0 +1,3 @@
+# Template kosong rekaman transisi status OTA berhasil (I3).
+# Jangan mengisi data simulasi host sebagai bukti perangkat keras.
+campaign_id,msg_id,uptime_ms,ts_sync,state_sebelumnya,state,alasan,chunk_diterima,chunk_total,fw_version_berjalan,fw_version_sasaran,slot_aktif,slot_sasaran

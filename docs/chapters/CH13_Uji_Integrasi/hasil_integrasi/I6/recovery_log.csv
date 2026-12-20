@@ -1,0 +1,3 @@
+# Template kosong log pengujian ketahanan dan pemulihan gangguan (I6).
+# Jangan mengisi angka perkiraan; isi berdasarkan log aktual ketiga skenario gangguan wajib.
+skenario_gangguan,waktu_gangguan,kondisi_awal,status_perangkat_sebelum,durasi_pemulihan_s,status_setelah_pemulihan,data_hilang,data_dikirim_ulang,dampak_firmware_dan_db,file_log_bukti

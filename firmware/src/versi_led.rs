@@ -14,7 +14,7 @@ pub const FW_VERSION_CODE_AKTIF_DEFAULT: u32 = 100;
 
 /// Daftar resmi pemetaan versi firmware ke warna LED RGB unik.
 /// Catatan: Merupakan konfigurasi rilis pengembangan/pengujian OTA, bukan klaim rilis produksi final.
-pub const TABEL_VERSI_LED: [EntriWarnaVersi<'static>; 4] = [
+pub const TABEL_VERSI_LED: [EntriWarnaVersi<'static>; 5] = [
     EntriWarnaVersi {
         fw_version: "0.1.0",
         fw_version_code: 100,
@@ -38,5 +38,11 @@ pub const TABEL_VERSI_LED: [EntriWarnaVersi<'static>; 4] = [
         fw_version_code: 200,
         nama_warna: "Sian",
         warna: RgbColor::baru(0, 210, 210),
+    },
+    EntriWarnaVersi {
+        fw_version: "0.2.1",
+        fw_version_code: 201,
+        nama_warna: "Merah",
+        warna: RgbColor::baru(220, 20, 20),
     },
 ];

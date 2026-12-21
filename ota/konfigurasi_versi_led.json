@@ -34,6 +34,13 @@
       "nama_warna": "Sian",
       "rgb": [0, 210, 210],
       "keterangan": "Kandidat rilis integrasi minor berikutnya"
+    },
+    {
+      "fw_version": "0.2.1",
+      "fw_version_code": 201,
+      "nama_warna": "Merah",
+      "rgb": [220, 20, 20],
+      "keterangan": "Kandidat rilis uji OTA normal warna merah (dibedakan dari merah rollback [255, 0, 0])"
     }
   ]
 }

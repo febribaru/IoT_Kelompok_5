@@ -118,6 +118,8 @@ def run_dry_run_ingestion(payloads: list[dict], topic: str) -> int:
 
     try:
         for p in payloads:
+            # Perbarui timestamp tepat saat pesan dikirim agar latensi ujung-ke-ujung akurat
+            p["ts"] = wib_iso()
             raw = json.dumps(p, ensure_ascii=False).encode("utf-8")
             engine.process_message(topic, raw)
 
@@ -171,6 +173,8 @@ def run_publish_mqtt(payloads: list[dict], topic: str, interval_s: float) -> int
     sent = 0
     try:
         for p in payloads:
+            # Perbarui timestamp tepat saat pesan dikirim agar latensi ujung-ke-ujung akurat
+            p["ts"] = wib_iso()
             raw = json.dumps(p, ensure_ascii=False)
             info = client.publish(topic, raw, qos=1)
             info.wait_for_publish(timeout=10)

@@ -938,18 +938,21 @@ impl PenyimpananFlashOta_<'_> {
 // Pemformat & Pengurai JSON Kontrak Lampiran B (`#![no_std]`, Tanpa Heap)
 // ============================================================================
 
-/// Memformat [`LaporanStatusOta`] ke JSON sesuai 16 field wajib Lampiran B.
+/// Memformat [`LaporanStatusOta`] ke JSON sesuai 16 field wajib Lampiran B + 9 field bersama `BEKU_V1.0`.
 pub fn format_json_status_ota(s: &LaporanStatusOta) -> Result<String<768>, OtaError> {
     let mut out: String<768> = String::new();
     write!(
         &mut out,
-        "{{\"schema_version\":\"{}\",\"device_id\":\"{}\",\"msg_id\":{},\"ts\":\"{}\",\"ts_sync\":{},\"uptime_ms\":{},\"campaign_id\":\"{}\",\"state\":\"{}\",\"state_sebelumnya\":\"{}\",\"alasan\":\"{}\",\"chunk_diterima\":{},\"chunk_total\":{},\"fw_version_berjalan\":\"{}\",\"fw_version_sasaran\":\"{}\",\"slot_aktif\":\"{}\",\"slot_sasaran\":\"{}\"}}",
+        "{{\"schema_version\":\"{}\",\"device_id\":\"{}\",\"msg_id\":\"ota-{}-{}-{}\",\"ts\":\"{}\",\"ts_sync\":{},\"uptime_ms\":{},\"fw_version\":\"{}\",\"mode\":\"replay\",\"synthetic\":false,\"campaign_id\":\"{}\",\"state\":\"{}\",\"state_sebelumnya\":\"{}\",\"alasan\":\"{}\",\"chunk_diterima\":{},\"chunk_total\":{},\"fw_version_berjalan\":\"{}\",\"fw_version_sasaran\":\"{}\",\"slot_aktif\":\"{}\",\"slot_sasaran\":\"{}\"}}",
         s.schema_version,
         s.device_id,
+        s.campaign_id,
+        s.state.sebagai_str(),
         s.msg_id,
         s.ts,
         s.ts_sync,
         s.uptime_ms,
+        s.fw_version_berjalan,
         s.campaign_id,
         s.state.sebagai_str(),
         s.state_sebelumnya.sebagai_str(),
@@ -1207,6 +1210,41 @@ impl<'d> PenyimpananFlashEsp32S3<'d> {
         updater
             .current_ota_state()
             .map_err(|_| OtaError::GagalOperasiFlash)
+    }
+
+    /// Menyimpan 256 byte jurnal lintas-reboot pada partisi `ota_meta` (`0x12000`, 8 KB di `firmware/partisi.csv`).
+    pub fn tulis_jurnal_ota_meta(&mut self, data: &[u8; 256]) -> Result<(), OtaError> {
+        const OFFSET_OTA_META: u32 = 0x0001_2000;
+        use embedded_storage::Storage;
+        use embedded_storage::nor_flash::NorFlash;
+        NorFlash::erase(
+            &mut self.flash,
+            OFFSET_OTA_META,
+            OFFSET_OTA_META + FLASH_SECTOR_SIZE_BYTE,
+        )
+        .map_err(|_| OtaError::GagalOperasiFlash)?;
+        Storage::write(&mut self.flash, OFFSET_OTA_META, data)
+            .map_err(|_| OtaError::GagalOperasiFlash)
+    }
+
+    /// Membaca 256 byte jurnal lintas-reboot dari partisi `ota_meta` (`0x12000`).
+    pub fn baca_jurnal_ota_meta(&mut self, out: &mut [u8; 256]) -> Result<(), OtaError> {
+        const OFFSET_OTA_META: u32 = 0x0001_2000;
+        use embedded_storage::ReadStorage;
+        ReadStorage::read(&mut self.flash, OFFSET_OTA_META, out)
+            .map_err(|_| OtaError::GagalOperasiFlash)
+    }
+
+    /// Menghapus sektor jurnal `ota_meta` (`0x12000`) setelah `CONFIRMED` atau `ROLLED_BACK` tercatat.
+    pub fn hapus_jurnal_ota_meta(&mut self) -> Result<(), OtaError> {
+        const OFFSET_OTA_META: u32 = 0x0001_2000;
+        use embedded_storage::nor_flash::NorFlash;
+        NorFlash::erase(
+            &mut self.flash,
+            OFFSET_OTA_META,
+            OFFSET_OTA_META + FLASH_SECTOR_SIZE_BYTE,
+        )
+        .map_err(|_| OtaError::GagalOperasiFlash)
     }
 }
 

@@ -1,4 +1,13 @@
 fn main() {
+    for env_key in [
+        "IOT5_WIFI_SSID",
+        "IOT5_WIFI_PASS",
+        "IOT5_TB_HOST",
+        "IOT5_TB_PORT",
+        "IOT5_TB_TOKEN",
+    ] {
+        println!("cargo:rerun-if-env-changed={env_key}");
+    }
     let target_arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
     if target_arch == "xtensa" {
         linker_be_nice();

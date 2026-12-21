@@ -14,6 +14,11 @@ path = "src/lib.rs"
 name = "esp32s3_firmware"
 path = "src/main.rs"
 
+[[bin]]
+name              = "esp32s3_wifi_tb"
+path              = "src/bin/wifi_tb.rs"
+required-features = ["wifi-tb"]
+
 [features]
 default         = ["psram-octal"]
 # Mengaktifkan inisialisasi Octal SPI PSRAM 8 MB pada modul ESP32-S3-WROOM-1-N16R8.
@@ -23,7 +28,16 @@ serial-usb-jtag = []
 # Opsional (uji/verifikasi hardware LED RGB WS2812 onboard via RMT esp-hal).
 led-gpio48      = []
 led-gpio38      = []
-# KHUSUS PENGUJIAN I4 / T-OTA-05 TERISOLASI: sengaja memicu gagal boot untuk uji rollback.
+# Opsional: tumpukan Wi-Fi bare-metal no_std (esp-radio + embassy-net) untuk telemetri & wireless OTA ThingsBoard.
+wifi-tb         = [
+    "dep:esp-rtos",
+    "dep:esp-radio",
+    "dep:embassy-executor",
+    "dep:embassy-time",
+    "dep:embassy-net",
+    "dep:static_cell",
+]
+# KHUSUS PENGUJIAN I4 / T-OTA-05 TERISOLASI: sengaja memicu gagal SELF_TEST & rollback ke slot lama.
 # DILARANG mengaktifkan fitur ini untuk firmware produksi/registri kampanye biasa!
 ota-failtest    = []
 
@@ -34,13 +48,19 @@ libm     = "0.2.16"
 
 [target.'cfg(target_arch = "xtensa")'.dependencies]
 critical-section       = "1.2.0"
+embassy-executor       = { version = "0.10.0", optional = true }
+embassy-net            = { version = "0.9.1", features = ["tcp", "udp", "dhcpv4", "dns", "medium-ethernet"], optional = true }
+embassy-time           = { version = "0.5.1", optional = true }
 embedded-storage       = "0.3.2"
 esp-alloc              = { version = "0.11.0", features = ["esp32s3"] }
 esp-backtrace          = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3"] }
 esp-hal                = { version = "~1.2.2", features = ["esp32s3", "unstable"] }
 esp-println            = { version = "0.18.0", features = ["esp32s3"] }
+esp-radio              = { version = "1.0.0-beta.1", features = ["esp32s3", "wifi", "esp-alloc", "unstable"], optional = true }
+esp-rtos               = { version = "0.4.0", features = ["esp32s3", "esp-radio", "esp-alloc", "embassy"], optional = true }
 esp-storage            = { version = "0.10.0", features = ["esp32s3", "embedded-storage"] }
+static_cell            = { version = "2.1.1", optional = true }
 
 [profile.dev]
 # Profil debug default terlalu besar dan lambat untuk perangkat embedded.

@@ -1,3 +1,8 @@
-# Template kosong rekaman transisi status OTA berhasil (I3).
-# Jangan mengisi data simulasi host sebagai bukti perangkat keras.
+# Rekaman nyata transisi status Wireless OTA I3 (ESP32-S3 via Wi-Fi + ThingsBoard Cloud).
+# Sumber: cloud/database/iot5_platform.db (tabel kampanye_ota, synthetic=0).
 campaign_id,msg_id,uptime_ms,ts_sync,state_sebelumnya,state,alasan,chunk_diterima,chunk_total,fw_version_berjalan,fw_version_sasaran,slot_aktif,slot_sasaran
+ota-tb-i3-v011-01,ota-esp32s3-kel5-01-2,,,OFFERED,DOWNLOADING,siap_unduh_chunk,0,185,0.1.0,0.1.1,ota_0,ota_1
+ota-tb-i3-v011-01,ota-esp32s3-kel5-01-4,,,VERIFYING,READY_TO_BOOT,sha256_firmware_cocok,185,185,0.1.0,0.1.1,ota_0,ota_1
+ota-tb-i3-v011-01,ota-esp32s3-kel5-01-5,,,READY_TO_BOOT,REBOOTING,boot_ke_slot_sasaran,185,185,0.1.0,0.1.1,ota_0,ota_1
+ota-tb-i3-v011-01,ota-esp32s3-kel5-01-8001,,,REBOOTING,SELF_TEST,menjalankan_self_test,0,0,0.1.1,0.1.1,ota_1,ota_1
+ota-tb-i3-v011-01,ota-ota-tb-i3-v011-01-CONFIRMED-6344,,,SELF_TEST,CONFIRMED,self_test_lulus,0,0,0.1.1,,ota_1,ota_1

@@ -44,8 +44,15 @@
 
 ---
 
-## 3. Rekomendasi Arsitektur Minim Risiko (Hybrid)
-1. **Pertahankan `iot5_platform.db`, Dashboard Boy, dan pipeline PDF Mel** sebagai sumber kebenaran statistik (`I2`, `I5`, `I6`).
-2. **Gunakan ThingsBoard sebagai jalur/layer konektivitas & pemantauan tambahan** dengan *env var* lokal (`TB_HOST`, `TB_PORT`, `TB_ACCESS_TOKEN`, `TB_DEVICE_ID`).
-3. **Konfirmasi dulu host server ThingsBoard** yang dipakai tim (mis. `thingsboard.cloud`, `demo.thingsboard.io`, atau server lokal LAN) sebelum menjalankan uji koneksi dari firmware/adapter.
-4. **Simpan kredensial Wi-Fi & token hanya di `.env` lokal** (di luar Git).
+## 3. Implementasi Arsitektur Hybrid Minim Risiko (Aktif)
+
+Seluruh jalur konektivitas **Dashboard Upload `.bin` → ThingsBoard Cloud → ESP32-S3 (`#![no_std]` Wi-Fi) → SQLite Platform 5C** telah diimplementasikan tanpa merusak kontrak `BEKU_V1.0` maupun pipeline PDF Mel:
+
+1. **Firmware Bare-Metal `#![no_std]` ESP32-S3 (`firmware/src/bin/wifi_tb.rs`, fitur `wifi-tb`):**
+   - Menggunakan `esp-radio 1.0.0-beta.1` + `esp-rtos 0.4.0` + `embassy-net 0.9.1` (DHCPv4, DNS, TCP).
+   - Kredensial Wi-Fi & token dibaca murni via `option_env!` (`IOT5_WIFI_SSID`, `IOT5_WIFI_PASS`, `IOT5_TB_TOKEN`, `IOT5_TB_HOST`, `IOT5_TB_PORT`) — **0 kredensial di source code**.
+   - Binary dengan kredensial runtime disimpan khusus di `ota/uploads/` (masuk `.gitignore`).
+   - Memakai mesin 10-state `KlienOta`, `PenyimpananFlashEsp32S3` (`ota_0`/`ota_1` dual-slot 3 MB + jurnal `ota_meta` `0x12000`), inferensi TinyML `ACTIVE_MODEL` Putra untuk `SELF_TEST` & telemetri periodik, serta indikator LED RGB `GPIO48` (`v0.1.0` Biru → `v0.1.1` Hijau / kedip Merah 3x saat `ROLLED_BACK`).
+2. **Relay OTA & Sinkronisasi SQLite (`tools/thingsboard_ota_relay.py` + `cloud/dashboard/server.py`):**
+   - Saat `TB_ACCESS_TOKEN` diset di `.env` lokal, tombol **Upload `.bin` & Deploy Wireless OTA** pada Dashboard 5C otomatis memotong firmware ke chunk `BEKU_V1.0` (`iot5_c0..N`, 4 KB Base64 + `chunk_sha256`), menerbitkan `iot5_ota_offer` (15 field Lampiran B) ke ThingsBoard Cloud, dan menyinkronkan `iot5_state_online`, `iot5_telemetry`, serta `iot5_ota_status` kembali ke `IngestionEngine` (`iot5_platform.db`).
+   - Saat `TB_ACCESS_TOKEN` kosong, Dashboard tetap berjalan pada mode broker MQTT Mosquitto lokal (seluruh unit test `tests/cloud/test_boy_5c.py` `6/6` & `tests/ota/` `7/7` lulus).

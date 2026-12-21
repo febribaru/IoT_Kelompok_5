@@ -41,7 +41,13 @@ MAX_HTTP_BODY_BYTES = 5 * 1024 * 1024  # cukup untuk Base64 3 MB + JSON envelope
 STALLED_THRESHOLD_S = 900  # 15 menit tanpa kemajuan (Pertanyaan C9 Lampiran E)
 
 sys.path.insert(0, str(ROOT / "ota" / "server"))
+sys.path.insert(0, str(ROOT / "tools"))
 from ota_server import OtaServerEngine, publish_ota_campaign  # noqa: E402
+from thingsboard_ota_relay import (  # noqa: E402
+    ThingsBoardSyncWorker,
+    load_dotenv_if_present,
+    publish_ota_campaign_thingsboard,
+)
 
 _DISPATCH_LOCK = threading.Lock()
 _DISPATCH_STATE = {
@@ -233,6 +239,10 @@ def handle_ota_deploy(db_path: Path, broker_host: str, broker_port: int, body_ob
     corrupt_hash = bool(body_obj.get("corrupt_hash", False))
     duplicate_chunk = bool(body_obj.get("duplicate_chunk", False))
     isolated_failtest = bool(body_obj.get("isolated_failtest", bin_info["isolated_failtest"]))
+    tb_token = os.getenv("TB_ACCESS_TOKEN", "").strip()
+    tb_host = os.getenv("TB_HOST", "thingsboard.cloud").strip() or "thingsboard.cloud"
+    transport = str(body_obj.get("transport") or os.getenv("OTA_TRANSPORT", "auto")).strip().lower()
+    use_tb = bool(tb_token) and (transport in ("auto", "thingsboard", "tb"))
 
     with _DISPATCH_LOCK:
         _DISPATCH_STATE.update(
@@ -260,29 +270,50 @@ def handle_ota_deploy(db_path: Path, broker_host: str, broker_port: int, body_ob
     def _worker():
         try:
             reg_csv = None if isolated_failtest else DEFAULT_REG_CSV
-            publish_ota_campaign(
-                broker=broker_host,
-                port=broker_port,
-                tenant=tenant,
-                device_id=device_id,
-                bin_path=bin_path,
-                campaign_id=campaign_id,
-                fw_version=fw_version,
-                fw_version_code=fw_version_code,
-                chunk_size=chunk_size,
-                rate_chunks_per_sec=rate,
-                corrupt_hash_test=corrupt_hash,
-                duplicate_chunk_test=duplicate_chunk,
-                auto_reboot=auto_reboot,
-                isolated_failtest=isolated_failtest,
-                progress_cb=_progress,
-                db_path=db_path,
-                registry_csv=reg_csv,
-            )
+            if use_tb:
+                publish_ota_campaign_thingsboard(
+                    tb_host=tb_host,
+                    tb_token=tb_token,
+                    tenant=tenant,
+                    device_id=device_id,
+                    bin_path=bin_path,
+                    campaign_id=campaign_id,
+                    fw_version=fw_version,
+                    fw_version_code=fw_version_code,
+                    chunk_size=4096,
+                    corrupt_hash_test=corrupt_hash,
+                    auto_reboot=auto_reboot,
+                    isolated_failtest=isolated_failtest,
+                    progress_cb=_progress,
+                    db_path=db_path,
+                    registry_csv=reg_csv,
+                )
+            else:
+                publish_ota_campaign(
+                    broker=broker_host,
+                    port=broker_port,
+                    tenant=tenant,
+                    device_id=device_id,
+                    bin_path=bin_path,
+                    campaign_id=campaign_id,
+                    fw_version=fw_version,
+                    fw_version_code=fw_version_code,
+                    chunk_size=chunk_size,
+                    rate_chunks_per_sec=rate,
+                    corrupt_hash_test=corrupt_hash,
+                    duplicate_chunk_test=duplicate_chunk,
+                    auto_reboot=auto_reboot,
+                    isolated_failtest=isolated_failtest,
+                    progress_cb=_progress,
+                    db_path=db_path,
+                    registry_csv=reg_csv,
+                )
             with _DISPATCH_LOCK:
                 _DISPATCH_STATE["running"] = False
                 _DISPATCH_STATE["phase"] = (
-                    "TERKIRIM_MENUNGGU_AUTO_REBOOT_ESP32" if auto_reboot else "TERKIRIM_TANPA_REBOOT"
+                    "TERKIRIM_THINGSBOARD_MENUNGGU_AUTO_REBOOT_ESP32"
+                    if (use_tb and auto_reboot)
+                    else ("TERKIRIM_MENUNGGU_AUTO_REBOOT_ESP32" if auto_reboot else "TERKIRIM_TANPA_REBOOT")
                 )
                 _DISPATCH_STATE["updated_at_utc"] = utc_iso()
         except Exception as exc:
@@ -302,7 +333,8 @@ def handle_ota_deploy(db_path: Path, broker_host: str, broker_port: int, body_ob
         "fw_version": fw_version,
         "fw_version_code": fw_version_code,
         "auto_reboot": auto_reboot,
-        "broker": f"{broker_host}:{broker_port}",
+        "transport": "thingsboard" if use_tb else "mqtt",
+        "broker": f"https://{tb_host}" if use_tb else f"{broker_host}:{broker_port}",
     }
 
 
@@ -567,6 +599,7 @@ def make_handler(db_path: Path, broker_host: str = "127.0.0.1", broker_port: int
 
 
 def main():
+    load_dotenv_if_present()
     p = argparse.ArgumentParser(description="Server Dasbor Pemantauan & Wireless OTA Kelas 5C (D1-D6)")
     p.add_argument("--host", default=os.getenv("DASHBOARD_HOST", "127.0.0.1"))
     p.add_argument("--port", type=int, default=int(os.getenv("DASHBOARD_PORT", "8050")))
@@ -582,6 +615,19 @@ def main():
         conn.executescript(DEFAULT_SQL.read_text(encoding="utf-8"))
         conn.commit()
         conn.close()
+
+    tb_token = os.getenv("TB_ACCESS_TOKEN", "").strip()
+    tb_host = os.getenv("TB_HOST", "thingsboard.cloud").strip() or "thingsboard.cloud"
+    if tb_token:
+        sync_worker = ThingsBoardSyncWorker(
+            db_path=db_path,
+            tb_host=tb_host,
+            tb_token=tb_token,
+            tenant=os.getenv("IOT5_TENANT", "k5"),
+            device_id=os.getenv("IOT5_DEVICE_ID", "esp32s3-kel5-01"),
+        )
+        sync_worker.start_background(interval_s=2.5)
+        print(f"[THINGSBOARD] Relay OTA & Sinkronisasi SQLite aktif -> https://{tb_host}")
 
     server = ThreadingHTTPServer((args.host, args.port), make_handler(db_path, args.broker, args.broker_port))
     print(f"Dasbor 5C berjalan pada http://{args.host}:{args.port} (DB: {db_path}, Broker OTA: {args.broker}:{args.broker_port})")
